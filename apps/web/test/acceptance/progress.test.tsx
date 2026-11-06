@@ -35,6 +35,8 @@ describe('처리 중 표시', () => {
     // 1초가 지나는지 보려고 시계는 파일을 올린 뒤, 버튼을 누르기 직전에 고정한다.
     vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval', 'Date', 'performance'] })
     fireEvent.click(startButton)
+    // 구현이 await 뒤에 타이머를 세워도 1초 경계가 밀리지 않게, 시계를 보내기 전에 마이크로태스크를 한 번 비운다.
+    await settle()
 
     act(() => {
       vi.advanceTimersByTime(999)

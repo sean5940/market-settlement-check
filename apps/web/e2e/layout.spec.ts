@@ -29,7 +29,8 @@ for (const viewport of VIEWPORTS) {
     const start = page.locator(ux('01.start_button'))
     await expect(start).toBeEnabled()
     await start.click()
-    await expect(page.locator(ux('02.result_table'))).toBeVisible()
+    await expect(page).toHaveURL(/\/result\/?$/)
+    await expect(page.locator(ux('02.diff_count'))).toBeVisible()
     await expectNoHorizontalOverflow(page, '결과 화면')
 
     const open = rowOf(page, '02.result_table', '02.row_open', fmixKey(4)).locator(ux('02.row_open'))

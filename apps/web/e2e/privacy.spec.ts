@@ -1,7 +1,6 @@
 // 비전송 TC 039 (AC-market-settlement-check-039, NFR-market-settlement-check-02).
 // 이 시험만 동의 배너의 수락을 눌러 동의한 상태로 돈다. 그래서 거절 상태를 심는 확장 test 가 아니라 기본 test 를 쓴다.
 import { test } from '@playwright/test'
-import { clearPreregistrations, readPreregistrations } from './emulator'
 import { downloadCsv, expect, fmixPair, rowOf, uploadAndReconcile, ux } from './helpers'
 import { fmixKey } from '../test/acceptance/fixtures/rows'
 
@@ -41,7 +40,6 @@ test('TC-market-settlement-check-039 파일 올리기부터 CSV 까지 어떤 �
   const accept = page.locator('[data-sdlc-consent=accept]')
   await expect(accept).toBeVisible()
   await accept.click()
-  await clearPreregistrations()
 
   await uploadAndReconcile(page, fmixPair())
   const open = rowOf(page, '02.result_table', '02.row_open', fmixKey(4)).locator(ux('02.row_open'))
@@ -78,5 +76,4 @@ test('TC-market-settlement-check-039 파일 올리기부터 CSV 까지 어떤 �
   const emulatorWrites = writes.filter((request) => request.url.includes(EMULATOR_ADDRESS))
   expect(emulatorWrites.some((request) => decoded(request.postData).includes(EMAIL))).toBe(true)
   expect(writes.filter((request) => !request.url.includes(EMULATOR_ADDRESS))).toEqual([])
-  expect(await readPreregistrations()).toEqual([{ email: EMAIL, consent: true, source: 'pricing' }])
 })

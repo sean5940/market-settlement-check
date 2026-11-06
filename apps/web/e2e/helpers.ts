@@ -122,12 +122,11 @@ export async function dropFiles(page: Page, files: UploadFile[]): Promise<void> 
 
 /**
  * `01.file_pick` 의 파일 입력으로 고른다.
- * 실제 `<input type=file>` 위치가 명세에 없어 `01.drop_zone` 안에서 찾는다. 구현이 다른 곳에 두면 이 한 곳만 고친다.
+ * 실제 `<input type=file>` 위치가 명세에 없어 페이지 전체에서 찾는다. 시험이 스텁에서 먼저 실패하도록 `01.drop_zone` 보임은 먼저 단언한다.
  */
 export async function pickFiles(page: Page, files: UploadFile[]): Promise<void> {
-  const zone = page.locator(ux('01.drop_zone'))
-  await expect(zone).toBeVisible()
-  const input = zone.locator('input[type="file"]')
+  await expect(page.locator(ux('01.drop_zone'))).toBeVisible()
+  const input = page.locator('input[type="file"]')
   await expect(input).toHaveCount(1)
   await input.setInputFiles(files)
 }
@@ -177,7 +176,10 @@ export function previewPattern(values: readonly string[], numeric = false): RegE
 // ---------------------------------------------------------------------------
 // 흐름
 
-/** 두 파일을 올리고 열 연결을 확인한 뒤 대조를 시작해 결과 표가 보일 때까지 간다. */
+/**
+ * 두 파일을 올리고 열 연결을 확인한 뒤 대조를 시작해 결과 화면에 닿을 때까지 간다.
+ * 차이 0건이면 기본 거르기에 따라 표 자리가 빈 문구일 수 있어 표가 아니라 주소와 `02.diff_count` 로 도착을 본다.
+ */
 export async function reachResult(page: Page, files: UploadFile[]): Promise<void> {
   await page.goto('/')
   await pickFiles(page, files)
@@ -186,11 +188,11 @@ export async function reachResult(page: Page, files: UploadFile[]): Promise<void
   await expect(start).toBeEnabled()
   await start.click()
   await expect(page).toHaveURL(/\/result\/?$/)
-  await expect(page.locator(ux('02.result_table'))).toBeVisible()
+  await expect(page.locator(ux('02.diff_count'))).toBeVisible()
 }
 
 /**
- * 이미 열린 `/` 에서 두 파일을 올려 대조를 시작하고 결과 표가 보일 때까지 간다.
+ * 이미 열린 `/` 에서 두 파일을 올려 대조를 시작하고 결과 화면에 닿을 때까지 간다.
  * `reachResult` 와 달리 페이지를 새로 열지 않아 연결이 끊긴 채로도 쓸 수 있다.
  */
 export async function uploadAndReconcile(page: Page, files: UploadFile[]): Promise<void> {
@@ -200,7 +202,7 @@ export async function uploadAndReconcile(page: Page, files: UploadFile[]): Promi
   await expect(start).toBeEnabled()
   await start.click()
   await expect(page).toHaveURL(/\/result\/?$/)
-  await expect(page.locator(ux('02.result_table'))).toBeVisible()
+  await expect(page.locator(ux('02.diff_count'))).toBeVisible()
 }
 
 /** 내려받은 파일의 바이트를 읽는다. */

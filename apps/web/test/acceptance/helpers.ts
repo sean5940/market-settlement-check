@@ -229,6 +229,35 @@ export function anchorLines(): { order: OrderSpec; lines: LineSpec[] } {
   return { order, lines: [lineOf(order, '2026-10-01', 10000), lineOf(order, '2026-10-31', 10000)] }
 }
 
+/** 따옴표를 풀어 주는 한 줄 CSV 분해기. 칸 안에 쉼표가 있어도 따옴표로 묶여 있으면 한 칸으로 읽는다. */
+export function parseCsvLine(line: string): string[] {
+  const cells: string[] = []
+  let current = ''
+  let quoted = false
+  for (let i = 0; i < line.length; i += 1) {
+    const ch = line[i]
+    if (quoted) {
+      if (ch === '"' && line[i + 1] === '"') {
+        current += '"'
+        i += 1
+      } else if (ch === '"') {
+        quoted = false
+      } else {
+        current += ch
+      }
+    } else if (ch === '"') {
+      quoted = true
+    } else if (ch === ',') {
+      cells.push(current)
+      current = ''
+    } else {
+      current += ch
+    }
+  }
+  cells.push(current)
+  return cells
+}
+
 export const rowByKey = (result: ReconcileResult, matchKey: string): ResultRow | undefined =>
   result.rows.find((r) => r.matchKey === matchKey)
 

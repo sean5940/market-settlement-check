@@ -28,7 +28,7 @@ import {
   SS_SETTLE_HEADERS,
   fmixKey,
 } from './fixtures/rows'
-import { fmixInput, orderFile, settlementFile, toArrayBuffer } from './helpers'
+import { fmixInput, orderFile, parseCsvLine, settlementFile, toArrayBuffer } from './helpers'
 
 const SETTLE_HEADER_LINE = '주문번호,상품주문번호,주문일,정산완료일,정산금액'
 
@@ -107,7 +107,7 @@ describe('시그니처 단위 확인', () => {
     const csv = resultToCsv(result)
     const bom = String.fromCharCode(0xfeff)
     const lines = csv.split(/\r?\n/).filter((line) => line !== '')
-    const columnsOf = (line: string | undefined) => line?.split(',')
+    const columnsOf = (line: string | undefined) => (line === undefined ? undefined : parseCsvLine(line))
 
     expect(csv.startsWith(bom)).toBe(true)
     expect(columnsOf(lines[0]?.replace(bom, ''))).toEqual([...CSV_HEADERS])
