@@ -2,7 +2,7 @@
   "name": "market-settlement-check-web",
   "private": true,
   "engines": {
-    "node": ">=22"
+    "node": ">=24.12"
   },
   "scripts": {
     "dev": "next dev",
