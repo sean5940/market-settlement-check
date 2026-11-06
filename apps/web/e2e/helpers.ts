@@ -189,7 +189,29 @@ export async function reachResult(page: Page, files: UploadFile[]): Promise<void
   await expect(page.locator(ux('02.result_table'))).toBeVisible()
 }
 
+/**
+ * 이미 열린 `/` 에서 두 파일을 올려 대조를 시작하고 결과 표가 보일 때까지 간다.
+ * `reachResult` 와 달리 페이지를 새로 열지 않아 연결이 끊긴 채로도 쓸 수 있다.
+ */
+export async function uploadAndReconcile(page: Page, files: UploadFile[]): Promise<void> {
+  await pickFiles(page, files)
+  await expect(page.locator(ux('01.col_map'))).toBeVisible()
+  const start = page.locator(ux('01.start_button'))
+  await expect(start).toBeEnabled()
+  await start.click()
+  await expect(page).toHaveURL(/\/result\/?$/)
+  await expect(page.locator(ux('02.result_table'))).toBeVisible()
+}
+
 /** 내려받은 파일의 바이트를 읽는다. */
 export async function readDownload(download: Download): Promise<Buffer> {
   return readFile(await download.path())
+}
+
+/** 결과 화면의 `02.csv_download` 를 눌러 받은 CSV 바이트를 돌려준다. */
+export async function downloadCsv(page: Page): Promise<Buffer> {
+  const button = page.locator(ux('02.csv_download'))
+  await expect(button).toBeVisible()
+  const [download] = await Promise.all([page.waitForEvent('download'), button.click()])
+  return readDownload(download)
 }
