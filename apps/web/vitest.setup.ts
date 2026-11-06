@@ -1,0 +1,75 @@
+import '@testing-library/jest-dom/vitest'
+import { cleanup } from '@testing-library/react'
+import { afterEach } from 'vitest'
+
+// jsdom 에는 IntersectionObserver 가 없다. 관찰 대상과 콜백을 기록하는 대역을 전역에 둔다.
+// 시험은 notifyIntersection(target, ratio) 로 관찰 대상에 intersectionRatio 를 알린다.
+export class MockIntersectionObserver {
+  static readonly instances: MockIntersectionObserver[] = []
+
+  readonly root: Element | Document | null
+  readonly rootMargin: string
+  readonly thresholds: ReadonlyArray<number>
+  readonly targets = new Set<Element>()
+
+  constructor(
+    readonly callback: IntersectionObserverCallback,
+    options: IntersectionObserverInit = {},
+  ) {
+    this.root = options.root ?? null
+    this.rootMargin = options.rootMargin ?? '0px'
+    const threshold = options.threshold ?? 0
+    this.thresholds = Array.isArray(threshold) ? threshold : [threshold]
+    MockIntersectionObserver.instances.push(this)
+  }
+
+  observe(target: Element): void {
+    this.targets.add(target)
+  }
+
+  unobserve(target: Element): void {
+    this.targets.delete(target)
+  }
+
+  disconnect(): void {
+    this.targets.clear()
+  }
+
+  takeRecords(): IntersectionObserverEntry[] {
+    return []
+  }
+
+  // 이 관찰자가 target 을 보고 있으면 intersectionRatio 를 담은 항목으로 콜백을 부른다.
+  trigger(target: Element, intersectionRatio: number): void {
+    if (!this.targets.has(target)) return
+    const rect = target.getBoundingClientRect()
+    const entry = {
+      target,
+      intersectionRatio,
+      isIntersecting: intersectionRatio > 0,
+      boundingClientRect: rect,
+      intersectionRect: rect,
+      rootBounds: null,
+      time: performance.now(),
+    } as IntersectionObserverEntry
+    this.callback([entry], this as unknown as IntersectionObserver)
+  }
+}
+
+// target 을 관찰하는 모든 대역 관찰자에 intersectionRatio 를 알린다.
+export function notifyIntersection(target: Element, intersectionRatio: number): void {
+  for (const observer of MockIntersectionObserver.instances) {
+    observer.trigger(target, intersectionRatio)
+  }
+}
+
+Object.defineProperty(globalThis, 'IntersectionObserver', {
+  configurable: true,
+  writable: true,
+  value: MockIntersectionObserver,
+})
+
+afterEach(() => {
+  cleanup()
+  MockIntersectionObserver.instances.length = 0
+})
