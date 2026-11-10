@@ -25,7 +25,7 @@ import {
   fmixKey,
   type CategoryLabel,
   type Row,
-} from '../test/acceptance/fixtures/rows'
+} from '../../test/acceptance/fixtures/rows'
 import type { Page } from '@playwright/test'
 
 const RESULT_URL = /\/result\/?$/

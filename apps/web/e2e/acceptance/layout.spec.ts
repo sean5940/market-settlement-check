@@ -1,7 +1,7 @@
 // 가로 넘침 TC 041 (AC-market-settlement-check-041, NFR-market-settlement-check-04).
 // 1280x800 과 375x812 에서 각각 한 시험이다. 상태마다 표지 요소가 보인 뒤에 측정한다.
 import { expect, fmixPair, pickFiles, rowOf, test, ux } from './helpers'
-import { fmixKey } from '../test/acceptance/fixtures/rows'
+import { fmixKey } from '../../test/acceptance/fixtures/rows'
 import type { Page } from '@playwright/test'
 
 const VIEWPORTS = [

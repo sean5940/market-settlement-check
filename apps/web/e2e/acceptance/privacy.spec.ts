@@ -2,7 +2,7 @@
 // 이 시험만 동의 배너의 수락을 눌러 동의한 상태로 돈다. 그래서 거절 상태를 심는 확장 test 가 아니라 기본 test 를 쓴다.
 import { test } from '@playwright/test'
 import { downloadCsv, expect, fmixPair, rowOf, uploadAndReconcile, ux } from './helpers'
-import { fmixKey } from '../test/acceptance/fixtures/rows'
+import { fmixKey } from '../../test/acceptance/fixtures/rows'
 
 const EMAIL = 'seller@example.com'
 const EMULATOR_ADDRESS = '127.0.0.1:8080'

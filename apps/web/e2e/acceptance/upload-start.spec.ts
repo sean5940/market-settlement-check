@@ -19,7 +19,7 @@ import {
   SS_SETTLE_HEADERS,
   fmixKey,
   type Row,
-} from '../test/acceptance/fixtures/rows'
+} from '../../test/acceptance/fixtures/rows'
 import type { Page } from '@playwright/test'
 
 const MSG_FORMAT_UNKNOWN = '형식을 알아보지 못했습니다. 마켓과 종류를 골라 주세요.'

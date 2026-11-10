@@ -22,9 +22,9 @@ import {
   fnodiffSettleCsv,
   funkCsv,
   reportPdf,
-} from '../test/acceptance/fixtures/build-fixtures'
+} from '../../test/acceptance/fixtures/build-fixtures'
 
-export * from '../test/acceptance/fixtures/build-fixtures'
+export * from '../../test/acceptance/fixtures/build-fixtures'
 
 // web-first 단언의 제한 시간. 스텁처럼 요소가 없을 때 5초 안에 단언 실패로 끝나게 한다.
 export const EXPECT_TIMEOUT_MS = 5000
