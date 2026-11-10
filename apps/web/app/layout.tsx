@@ -8,7 +8,7 @@ export const metadata: Metadata = { title: '정산 맞춤표' }
 export default function RootLayout(props: { children: ReactNode }): JSX.Element {
   return (
     <html lang="ko">
-      <body>
+      <body className="bg-background font-sans text-base text-foreground tabular-nums break-keep antialiased">
         <ReconcileSessionProvider>{props.children}</ReconcileSessionProvider>
       </body>
     </html>
