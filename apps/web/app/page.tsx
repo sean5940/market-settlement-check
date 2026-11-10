@@ -4,6 +4,8 @@ import { useEffect, useRef, useState, type JSX } from 'react'
 import { useRouter } from 'next/navigation'
 import { startHint, type IntakeRejection, type StartBlock, type UploadedFile } from '@/lib/reconcile/intake'
 import { getReconcileWorker } from '@/lib/reconcile/client'
+import type { Progress } from '@/lib/reconcile/reconcile'
+import type { ReconcileResult } from '@/lib/reconcile/types'
 import { useReconcileSession, useReconcileStatus } from '@/lib/session/reconcile-session'
 import { BlockNotice } from './_upload/block-notice'
 import { ColMap } from './_upload/col-map'
@@ -50,17 +52,26 @@ export default function UploadPage(): JSX.Element {
     if (notice !== null) noticeRef.current?.focus()
   }, [notice])
 
+  // start() 는 시작하지 못할 때도 null 을 돌려주므로 null 로 성공을 판정하지 않는다.
+  // 이번 시작 뒤에 세션 결과가 새로 생겼을 때만 결과 화면으로 이동한다.
+  const [startedFrom, setStartedFrom] = useState<{ result: ReconcileResult | null } | null>(null)
+  const arrived = startedFrom !== null && session.result !== null && session.result !== startedFrom.result
+
+  useEffect(() => {
+    if (arrived) router.replace('/result')
+  }, [arrived, router])
+
   // start() 는 1초 타이머를 동기 구간에서 세우므로 await 없이 바로 부른다.
   const handleStart = () => {
     if (starting.current) return
     starting.current = true
     const filesAtStart = session.files
+    setStartedFrom({ result: session.result })
     session
       .start()
       .then(
         (result) => {
-          if (result === null) router.replace('/result')
-          else setNotice({ block: result, files: filesAtStart })
+          if (result !== null) setNotice({ block: result, files: filesAtStart })
         },
         // 대조 실패 문구가 명세에 없어 처리 중 묶음만 내리고 이 화면에 머문다(판정 요약 8번).
         () => {},
@@ -87,7 +98,11 @@ export default function UploadPage(): JSX.Element {
     ) : null
 
   // 읽기나 대조가 1초를 넘으면 본문과 아래 바 대신 처리 중 묶음을 그린다.
-  const progress = status.busy !== null ? status.progress : null
+  // 성공해 결과 화면으로 넘어가는 동안에는 마지막 진행을 그대로 보여 업로드 화면이 비치지 않게 한다.
+  const live = status.busy !== null ? status.progress : null
+  const [lastProgress, setLastProgress] = useState<Progress | null>(null)
+  if (live !== lastProgress && (live !== null || !arrived)) setLastProgress(live)
+  const progress = live ?? (arrived ? lastProgress : null)
   if (progress !== null) {
     return (
       <main className="mx-auto flex min-h-dvh w-full max-w-content flex-col justify-center px-4 py-8">

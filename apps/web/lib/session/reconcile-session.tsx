@@ -147,11 +147,14 @@ export function ReconcileSessionProvider(props: { children: ReactNode }): JSX.El
       })
       const tracker = trackBusy('read', { step: 'read', done: 0, total: accepted.length, percent: 0 }, setBusy, setProgress)
       let done = 0
-      let reads: { file: File; response: Awaited<ReturnType<typeof readFileInWorker>> }[]
+      type ReadResponse = Awaited<ReturnType<typeof readFileInWorker>>
+      // 파일을 못 읽거나 워커가 멈춘 경우 그 파일만 corrupt 로 다룬다(워커 안의 읽기 예외와 같은 방침).
+      const unreadable: ReadResponse = { type: 'read_done', fileId: '', outcome: { ok: false, error: 'corrupt' }, detected: null }
+      let reads: { file: File; response: ReadResponse }[]
       try {
         reads = await Promise.all(
           accepted.map(async (file) => {
-            const response = await readFileInWorker(file)
+            const response = await readFileInWorker(file).catch(() => unreadable)
             done += 1
             tracker.update({ step: 'read', done, total: accepted.length, percent: Math.round((done / accepted.length) * 100) })
             return { file, response }

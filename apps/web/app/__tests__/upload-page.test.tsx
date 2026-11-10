@@ -1,7 +1,9 @@
 // 올리기·열 확인 화면(UX-01). 하네스처럼 워커 창구와 라우터를 대역으로 바꾸고 화면을 조작한다.
 import { act, fireEvent, waitFor } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { reconcile } from '@/lib/reconcile/reconcile'
 import type { ReconcileResult } from '@/lib/reconcile/types'
+import { fmixInput } from '@/test/acceptance/helpers'
 import {
   emptyCsv,
   encryptedXlsx,
@@ -499,6 +501,21 @@ describe('아래 고정 바와 막음 안내', () => {
     expect(maybe(app.container, '01.block_notice')).toBeNull()
   })
 
+  it('파일 빼기와 대조 시작이 한꺼번에 들어와 시작할 파일이 없어지면 결과 화면으로 이동하지 않는다', async () => {
+    const app = await renderApp('upload')
+    await pick(app, [orderFile(), settleFile()])
+    const remove = keyIn(fileRow(app, 'fmix-order.xlsx'), '01.file_remove')
+    const start = must(app.container, '01.start_button')
+
+    await act(async () => {
+      fireEvent.click(remove)
+      fireEvent.click(start)
+    })
+
+    expect(app.session().files).toHaveLength(1)
+    expect(routerMock.replace).not.toHaveBeenCalled()
+  })
+
   it('두 파일이 준비된 채 대조 시작을 누르면 결과 화면으로 한 번 이동한다', async () => {
     const app = await renderApp('upload')
     await pick(app, [orderFile(), settleFile()])
@@ -577,6 +594,29 @@ describe('처리 중 묶음', () => {
       '주문 건별로 맞추기진행 중',
       '결과 표 만들기기다리는 중',
     ])
+  })
+
+  it('처리 중 묶음이 보이는 동안 대조가 끝나면 결과 화면으로 이동하고 묶음은 이동하는 동안 그대로 남는다', async () => {
+    let finish: () => void = () => {}
+    clientHooks.reconcileInWorker = (_input, onProgress) => {
+      onProgress({ step: 'match', done: 4000, total: 10000, percent: 40 })
+      return new Promise<ReconcileResult>((resolve) => {
+        finish = () => resolve(reconcile(fmixInput()))
+      })
+    }
+    const app = await renderApp('upload')
+    await pick(app, [orderFile(), settleFile()])
+    startAndWait(app)
+    must(app.container, '01.progress')
+
+    await act(async () => {
+      finish()
+    })
+
+    expect(routerMock.replace).toHaveBeenCalledTimes(1)
+    expect(routerMock.replace).toHaveBeenCalledWith('/result')
+    expect(must(app.container, '01.progress_bar')).toHaveAttribute('aria-valuenow', '40')
+    expect(maybe(app.container, '01.col_map')).toBeNull()
   })
 
   it('파일을 고르고 읽기가 오래 걸리면 처리 중 묶음에 파일 읽는 중과 진행률이 보이고 정산 줄 수는 없다', async () => {

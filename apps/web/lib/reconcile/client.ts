@@ -13,7 +13,12 @@ interface PendingReconcile {
   onProgress: (p: Progress) => void
 }
 
-const pendingReads = new Map<string, (response: ReadDone) => void>()
+interface PendingRead {
+  resolve: (response: ReadDone) => void
+  reject: (error: Error) => void
+}
+
+const pendingReads = new Map<string, PendingRead>()
 const pendingReconciles = new Map<string, PendingReconcile>()
 let sequence = 0
 let worker: Worker | null = null
@@ -21,7 +26,7 @@ let worker: Worker | null = null
 function handleMessage(event: MessageEvent<WorkerResponse>): void {
   const response = event.data
   if (response.type === 'read_done') {
-    pendingReads.get(response.fileId)?.(response)
+    pendingReads.get(response.fileId)?.resolve(response)
     pendingReads.delete(response.fileId)
     return
   }
@@ -37,10 +42,22 @@ function handleMessage(event: MessageEvent<WorkerResponse>): void {
   else pending.reject(new Error(response.message))
 }
 
+// 워커가 멈추면 응답이 오지 않으므로 기다리던 요청을 모두 거절해 세션이 처리 중 상태에 갇히지 않게 한다.
+function rejectAllPending(message: string): void {
+  const reads = [...pendingReads.values()]
+  const reconciles = [...pendingReconciles.values()]
+  pendingReads.clear()
+  pendingReconciles.clear()
+  for (const pending of reads) pending.reject(new Error(message))
+  for (const pending of reconciles) pending.reject(new Error(message))
+}
+
 export function getReconcileWorker(): Worker {
   if (worker === null) {
     worker = new Worker(new URL('./reconcile.worker.ts', import.meta.url))
     worker.onmessage = handleMessage
+    worker.onerror = () => rejectAllPending('대조 워커가 오류로 멈췄습니다')
+    worker.onmessageerror = () => rejectAllPending('대조 워커의 응답을 해석하지 못했습니다')
   }
   return worker
 }
@@ -53,8 +70,8 @@ export async function readFileInWorker(file: File): Promise<ReadDone> {
   }
 
   const bytes = await file.arrayBuffer()
-  return new Promise<ReadDone>((resolve) => {
-    pendingReads.set(fileId, resolve)
+  return new Promise<ReadDone>((resolve, reject) => {
+    pendingReads.set(fileId, { resolve, reject })
     getReconcileWorker().postMessage({ type: 'read', fileId, fileName: file.name, bytes }, [bytes])
   })
 }

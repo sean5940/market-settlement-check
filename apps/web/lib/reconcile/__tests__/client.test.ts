@@ -11,6 +11,8 @@ class FakeWorker {
   static instances: FakeWorker[] = []
   posted: WorkerRequest[] = []
   onmessage: ((event: MessageEvent<WorkerResponse>) => void) | null = null
+  onerror: ((event: ErrorEvent) => void) | null = null
+  onmessageerror: ((event: MessageEvent) => void) | null = null
 
   constructor(readonly url: URL) {
     FakeWorker.instances.push(this)
@@ -22,6 +24,14 @@ class FakeWorker {
 
   emit(response: WorkerResponse): void {
     this.onmessage?.({ data: response } as MessageEvent<WorkerResponse>)
+  }
+
+  crash(): void {
+    this.onerror?.({ message: '워커가 멈췄다' } as ErrorEvent)
+  }
+
+  garble(): void {
+    this.onmessageerror?.({} as MessageEvent)
   }
 }
 
@@ -155,5 +165,28 @@ describe('워커 창구', () => {
     worker.emit({ type: 'failed', requestId: request?.requestId ?? '', message: '열 연결이 잘못됐다' })
 
     await expect(pending).rejects.toThrow('열 연결이 잘못됐다')
+  })
+
+  it('워커가 오류로 멈추면 응답을 기다리던 읽기 요청과 대조 요청이 모두 거절된다', async () => {
+    const { readFileInWorker, reconcileInWorker } = await loadClient()
+    const read = readFileInWorker(fileOf('pending.csv', 4))
+    await vi.waitFor(() => expect(FakeWorker.instances[0]?.posted).toHaveLength(1))
+    const reconcilePending = reconcileInWorker(emptyInput(), () => {})
+    const settled = Promise.allSettled([read, reconcilePending])
+
+    ;(FakeWorker.instances[0] as FakeWorker).crash()
+
+    const [readOutcome, reconcileOutcome] = await settled
+    expect(readOutcome?.status).toBe('rejected')
+    expect(reconcileOutcome?.status).toBe('rejected')
+  })
+
+  it('워커가 메시지를 해석하지 못하면 응답을 기다리던 대조 요청이 거절된다', async () => {
+    const { reconcileInWorker } = await loadClient()
+    const pending = reconcileInWorker(emptyInput(), () => {})
+
+    ;(FakeWorker.instances[0] as FakeWorker).garble()
+
+    await expect(pending).rejects.toThrow()
   })
 })

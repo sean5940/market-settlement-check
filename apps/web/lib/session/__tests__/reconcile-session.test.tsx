@@ -16,7 +16,7 @@ import { fmixInput } from '@/test/acceptance/helpers'
 import { ReconcileSessionProvider, useReconcileSession, useReconcileStatus } from '../reconcile-session'
 
 // 읽기 응답을 붙들어 두는 스위치. 값이 있는 동안 readFileInWorker 는 그 Promise 가 풀릴 때까지 끝나지 않는다.
-const readHold = vi.hoisted(() => ({ until: null as Promise<void> | null }))
+const readHold = vi.hoisted(() => ({ until: null as Promise<void> | null, failing: new Set<string>() }))
 
 vi.mock('@/lib/reconcile/client', async () => {
   const base = (await import('@/test/acceptance/harness')).clientMockFactory()
@@ -24,6 +24,7 @@ vi.mock('@/lib/reconcile/client', async () => {
     ...base,
     readFileInWorker: async (file: File) => {
       if (readHold.until !== null) await readHold.until
+      if (readHold.failing.has(file.name)) throw new Error('NotReadableError')
       return base.readFileInWorker(file)
     },
   }
@@ -48,6 +49,7 @@ const unknownFile = (name = 'unknown.csv') => makeFile(name, funkCsv())
 describe('세션: 파일 접수', () => {
   beforeEach(() => {
     resetHarness()
+    readHold.failing.clear()
   })
 
   it('주문 xlsx 와 정산 csv 를 올리면 파일 둘이 마켓·종류·행 수·기본 열 연결과 함께 목록에 들어간다', async () => {
@@ -127,6 +129,17 @@ describe('세션: 파일 접수', () => {
     const [file] = result.current.session.files
     expect(file).toMatchObject({ readError: null, market: null, kind: null, mapping: null })
     expect(result.current.status.manualFormat).toEqual([file?.id])
+  })
+
+  it('파일 하나를 읽다 실패하면 그 파일만 corrupt 읽기 오류로 목록에 들어가고 나머지 파일은 정상으로 들어간다', async () => {
+    readHold.failing.add('broken.csv')
+    const { result, add } = renderSession()
+    await add([orderFile(), settleFile('broken.csv'), settleFile('ok.csv')])
+
+    const [order, broken, ok] = result.current.session.files
+    expect(broken).toMatchObject({ fileName: 'broken.csv', readError: 'corrupt', market: null, kind: null, table: null, mapping: null })
+    expect(order).toMatchObject({ fileName: 'order.xlsx', readError: null, kind: 'order' })
+    expect(ok).toMatchObject({ fileName: 'ok.csv', readError: null, kind: 'settlement' })
   })
 
   it('파일을 빼면 목록과 직접 고르기 대상에서 모두 사라진다', async () => {
