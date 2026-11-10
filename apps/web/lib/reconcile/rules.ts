@@ -1,5 +1,5 @@
 import type { FileKind, Market, OrderField, SettlementField } from './types'
-import type { IsoDate } from './values'
+import { addDays, type IsoDate } from './values'
 
 export type OrderStatusClass = 'completed' | 'requested' | 'other'
 
@@ -80,9 +80,23 @@ export interface MarketRule {
   remainderMaxRatio: number | null
 }
 
+// 쿠팡 1차 정산은 구매확정일이 든 주(월~일)의 일요일에 21일을 더한 날이다. 일요일은 getUTCDay 가 0 이라 (7 - 요일) % 7 일 뒤가 그 주 일요일이다.
+function coupangFirstPaymentDate(confirmDate: IsoDate): IsoDate {
+  const [year, month, day] = confirmDate.split('-').map(Number) as [number, number, number]
+  const weekday = new Date(Date.UTC(year, month - 1, day)).getUTCDay()
+  return addDays(confirmDate, (7 - weekday) % 7 + 21)
+}
+
+// 쿠팡 남은 금액은 구매확정일이 든 달의 두 달 뒤 1일에 3일을 더한 날이다. 12월을 넘기는 달은 Date.UTC 가 다음 해로 올린다.
+function coupangRemainderDate(confirmDate: IsoDate): IsoDate {
+  const [year, month] = confirmDate.split('-').map(Number) as [number, number]
+  const firstOfSecondNextMonth = new Date(Date.UTC(year, month + 1, 1)).toISOString().slice(0, 10)
+  return addDays(firstOfSecondNextMonth, 3)
+}
+
 export const MARKET_RULES: Record<Market, MarketRule> = {
-  smartstore: { firstPaymentDate: () => '', remainderDate: () => null, remainderMaxRatio: null },
-  coupang: { firstPaymentDate: () => '', remainderDate: () => null, remainderMaxRatio: null },
+  smartstore: { firstPaymentDate: (confirmDate) => addDays(confirmDate, 3), remainderDate: () => null, remainderMaxRatio: null },
+  coupang: { firstPaymentDate: coupangFirstPaymentDate, remainderDate: coupangRemainderDate, remainderMaxRatio: 0.3 },
 }
 
 export function normalizeHeader(name: string): string {
