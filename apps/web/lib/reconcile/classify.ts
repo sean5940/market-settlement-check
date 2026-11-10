@@ -53,7 +53,8 @@ export function classifyOrder(
     if (shortfall) return shortfall
   }
   if (settledSum === expected) return { category: 'matched', remaining: null }
-  const hasEqualLines = lineAmounts.some((amount, i) => lineAmounts.indexOf(amount) !== i)
+  // 금액이 같은 줄이 있으면 서로 다른 금액 수가 줄 수보다 적다. 한 주문에 줄이 몰려도 줄 수에 비례해 끝난다.
+  const hasEqualLines = new Set(lineAmounts).size < lineAmounts.length
   if (settledSum > expected && hasEqualLines) return { category: 'duplicate', remaining: null }
   return { category: 'deduction', remaining: null }
 }
