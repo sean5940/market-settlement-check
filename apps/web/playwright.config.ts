@@ -5,6 +5,8 @@ const baseURL = 'http://127.0.0.1:3000'
 
 export default defineConfig({
   testDir: 'e2e',
+  // e2e/env/ 의 `.test.ts` 는 vitest 환경 확인이라 Playwright 는 `.spec.ts` 만 돌린다.
+  testMatch: '**/*.spec.ts',
   forbidOnly: !!process.env.CI,
   use: {
     baseURL,
