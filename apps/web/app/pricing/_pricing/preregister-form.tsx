@@ -1,6 +1,6 @@
 'use client'
 
-import { useId, useRef, useState, type JSX } from 'react'
+import { useEffect, useId, useRef, useState, type JSX } from 'react'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Input } from '@/components/ui/input'
@@ -23,7 +23,16 @@ export function PreregisterForm(): JSX.Element {
   const submitting = useRef(false)
   const emailRef = useRef<HTMLInputElement>(null)
   const consentRef = useRef<HTMLInputElement>(null)
+  const retryRef = useRef<HTMLButtonElement>(null)
+  const doneRef = useRef<HTMLParagraphElement>(null)
   const id = useId()
+
+  // 누른 「사전 등록」 버튼이 실패 상자나 완료 문구로 바뀌며 사라지므로 포커스를 새 자리로 옮긴다.
+  // 그대로 두면 키보드 포커스가 문서 처음으로 돌아가고 완료 문구를 스크린리더가 놓칠 수 있다.
+  useEffect(() => {
+    if (phase === 'failed') retryRef.current?.focus()
+    if (phase === 'done') doneRef.current?.focus()
+  }, [phase])
   const emailId = `${id}-email`
   const emailErrorId = `${id}-email-error`
   const consentErrorId = `${id}-consent-error`
@@ -67,7 +76,7 @@ export function PreregisterForm(): JSX.Element {
           >
             <path d="M5 12.5l4.5 4.5L19 7.5" />
           </svg>
-          <p data-ux-key={UX3.done_message} role="status">
+          <p ref={doneRef} tabIndex={-1} data-ux-key={UX3.done_message} role="status" className="outline-none">
             사전 등록을 마쳤습니다. 유료 기능이 출시되면 등록한 이메일로 알려 드립니다.
           </p>
         </div>
@@ -134,7 +143,7 @@ export function PreregisterForm(): JSX.Element {
           <p className="text-alert">
             저장하지 못했습니다. 인터넷 연결을 확인한 뒤 다시 시도해 주세요. 넣은 이메일은 그대로 있습니다.
           </p>
-          <Button data-ux-key={UX3.retry} className="self-start" onClick={() => void save()}>
+          <Button ref={retryRef} data-ux-key={UX3.retry} className="self-start" onClick={() => void save()}>
             다시 시도
           </Button>
         </div>

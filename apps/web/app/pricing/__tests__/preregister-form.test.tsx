@@ -108,7 +108,7 @@ describe('사전 등록 양식', () => {
     expect(document.activeElement).toBe(check)
   })
 
-  it('올바른 이메일과 동의로 누르면 그 이메일로 한 번 저장하고 양식 대신 완료 문구와 등록 이메일을 보인다', async () => {
+  it('올바른 이메일과 동의로 누르면 그 이메일로 한 번 저장하고 양식 대신 완료 문구와 등록 이메일을 보이며 완료 문구에 포커스한다', async () => {
     render(<PricingPage />)
     fill('seller@example.com', true)
 
@@ -119,13 +119,14 @@ describe('사전 등록 양식', () => {
     const done = keyed('done_message')
     expect(done).toHaveAttribute('role', 'status')
     expect(done).toHaveTextContent(new RegExp(`^${DONE_TEXT.replace(/\./g, '\\.')}$`))
+    expect(document.activeElement).toBe(done)
     screen.getByText('seller@example.com')
     expect(document.querySelectorAll('input')).toHaveLength(0)
     keyed('price')
     keyed('back_to_result')
   })
 
-  it('저장이 실패하면 사전 등록 버튼 대신 실패 상자와 「다시 시도」를 보이고 넣은 값은 남는다', async () => {
+  it('저장이 실패하면 사전 등록 버튼 대신 실패 상자와 「다시 시도」를 보이고 포커스를 「다시 시도」로 옮기며 넣은 값은 남는다', async () => {
     submit.mockResolvedValueOnce({ ok: false, error: 'network' })
     render(<PricingPage />)
     fill('seller@example.com', true)
@@ -136,6 +137,7 @@ describe('사전 등록 양식', () => {
     expect(saveError).toHaveAttribute('role', 'alert')
     expect(saveError).toHaveTextContent(SAVE_ERROR_TEXT)
     expect(keyed('retry')).toHaveTextContent(/^다시 시도$/)
+    expect(document.activeElement).toBe(keyed('retry'))
     expect(find('preregister_submit')).toBeNull()
     expect(keyed('email_input')).toHaveValue('seller@example.com')
     expect(keyed('consent_check')).toBeChecked()
