@@ -54,7 +54,8 @@ function parseCsv(text: string): string[][] {
       }
       continue
     }
-    if (ch === '"') {
+    // 따옴표 묶음은 칸 첫 글자에서만 연다. 칸 중간의 " (예: 27"모니터)는 글자 그대로 둔다.
+    if (ch === '"' && cell === '') {
       quoted = true
       touched = true
     } else if (ch === ',') {
@@ -110,13 +111,19 @@ function readXlsxGrid(bytes: Uint8Array): string[][] | 'encrypted' | 'corrupt' {
   const sheet = firstName === undefined ? undefined : workbook.Sheets[firstName]
   if (!sheet) return 'corrupt'
 
-  const ref = sheet['!ref']
-  if (!ref) return []
-  const range = XLSX.utils.decode_range(ref)
+  // !ref(dimension)는 서식만 남은 칸까지 넓게 적힐 수 있어 믿지 않는다. 실제로 있는 칸의 끝 행·열까지만 돈다.
+  let lastRow = -1
+  let lastCol = -1
+  for (const address of Object.keys(sheet)) {
+    if (address.startsWith('!')) continue
+    const { r, c } = XLSX.utils.decode_cell(address)
+    if (r > lastRow) lastRow = r
+    if (c > lastCol) lastCol = c
+  }
   const grid: string[][] = []
-  for (let r = 0; r <= range.e.r; r += 1) {
+  for (let r = 0; r <= lastRow; r += 1) {
     const cells: string[] = []
-    for (let c = 0; c <= range.e.c; c += 1) {
+    for (let c = 0; c <= lastCol; c += 1) {
       cells.push(cellText(sheet[XLSX.utils.encode_cell({ r, c })] as XLSX.CellObject | undefined))
     }
     grid.push(cells)

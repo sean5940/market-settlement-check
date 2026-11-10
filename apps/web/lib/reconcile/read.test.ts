@@ -94,6 +94,16 @@ describe('XLSX 읽기', () => {
     )
     expect(readOk('settle.xlsx', bytes).rows[0]?.cells[1]).toBe('12,345')
   })
+
+  it('dimension 이 실제 칸보다 넓게 적혀 있어도 값이 있는 끝 행·열까지만 읽는다', () => {
+    const bytes = xlsxBytes(
+      [stringCell(0, 0, '주문번호'), stringCell(0, 1, '상품주문번호'), stringCell(1, 0, '7300000001'), stringCell(1, 1, '9100000000000001')],
+      'A1:Z5000',
+    )
+    const table = readOk('wide.xlsx', bytes)
+    expect(table.headers).toEqual(['주문번호', '상품주문번호'])
+    expect(table.rows.map((row) => row.cells)).toEqual([['7300000001', '9100000000000001']])
+  })
 })
 
 describe('CSV 읽기', () => {
@@ -102,6 +112,15 @@ describe('CSV 읽기', () => {
     const table = readOk('memo.csv', textBytes(csv))
     expect(table.rows.map((row) => row.cells[2])).toEqual(['a,b', '첫 줄\r\n둘째 줄', '그는 "안녕" 했다'])
     expect(table.rows.map((row) => row.rowNumber)).toEqual([2, 3, 4])
+  })
+
+  it('칸 중간의 큰따옴표는 글자 그대로 두고 뒤 행을 삼키지 않는다', () => {
+    const csv = '주문번호,상품주문번호,상품명\n1,2,27"모니터\n3,4,키보드\n'
+    const table = readOk('inch.csv', textBytes(csv))
+    expect(table.rows.map((row) => row.cells)).toEqual([
+      ['1', '2', '27"모니터'],
+      ['3', '4', '키보드'],
+    ])
   })
 
   it('빈 행은 건너뛰고 행 번호는 건너뛴 만큼 이어진다', () => {
