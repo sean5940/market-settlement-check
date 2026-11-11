@@ -2,6 +2,7 @@
 
 import { useMemo, useState, type JSX } from 'react'
 import { Button } from '@/components/ui/button'
+import { downloadResultCsv } from '@/lib/reconcile/csv'
 import type { ReconcileResult, ResultRow } from '@/lib/reconcile/types'
 import { useReconcileSession } from '@/lib/session/reconcile-session'
 import { DetailSheet } from './detail-sheet'
@@ -9,6 +10,7 @@ import { rangeText, sortResultRows } from './format'
 import { UX2 } from './keys'
 import { ResultTable } from './result-table'
 import { SummaryFilter } from './summary-filter'
+import { UpsellNotice } from './upsell-notice'
 
 interface ResultViewProps {
   result: ReconcileResult
@@ -73,11 +75,18 @@ export function ResultView({ result, onNewReconcile }: ResultViewProps): JSX.Ele
       </section>
       <SummaryFilter summary={summary} filter={filter} onFilter={setFilter} />
       <section aria-labelledby="result-table-title" className="flex flex-col gap-4">
-        <h2 id="result-table-title" className="font-semibold">
-          결과 표
-        </h2>
+        <div className="flex items-center justify-between gap-4">
+          <h2 id="result-table-title" className="font-semibold">
+            결과 표
+          </h2>
+          {/* 거르기와 상관없이 결과 전체를 내려받는다. */}
+          <Button data-ux-key={UX2.csv_download} onClick={() => downloadResultCsv(result)}>
+            결과 CSV 내려받기
+          </Button>
+        </div>
         <ResultTable rows={rows} onOpenDetail={(row, opener) => setDetail({ row, opener })} />
       </section>
+      <UpsellNotice />
       {detail && (
         <DetailSheet
           row={detail.row}
