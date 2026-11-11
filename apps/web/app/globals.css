@@ -49,6 +49,12 @@
 }
 
 @layer base {
+  /* 아래 고정 바와 동의 배너가 Tab 으로 포커스를 받은 칸을 가리지 않게 그 높이만큼 스크롤 여백을 둔다.
+     두 높이는 각 컴포넌트가 html 에 적는다. 없는 화면에서는 0 이다. */
+  html {
+    scroll-padding-bottom: calc(var(--consent-banner-height, 0px) + var(--start-bar-height, 0px));
+  }
+
   /* DESIGN.md 4절 포커스: primary 2px 바깥선, 2px 띄움 */
   :focus-visible {
     outline: 2px solid var(--ring);
