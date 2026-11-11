@@ -54,7 +54,7 @@ describe('결과 표 칸', () => {
 
     screen.getByRole('heading', { name: '결과 표' })
     const headers = within(must(container, '02.result_table')).getAllByRole('columnheader')
-    expect(headers.map((th) => th.textContent)).toEqual(['분류', '묶음 키', '기대 금액', '정산 금액 합', '차액', '정산 줄'])
+    expect(headers.map((th) => th.textContent)).toEqual(['분류', '묶음 키', '기대 금액', '정산 금액 합', '차액', '정산 줄', '근거'])
   })
 
   it('금액 칸과 정산 줄 칸은 오른쪽 맞춤에 고른 숫자 폭으로 그린다', () => {

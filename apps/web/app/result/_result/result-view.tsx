@@ -1,9 +1,10 @@
 'use client'
 
-import { useMemo, type JSX } from 'react'
+import { useMemo, useState, type JSX } from 'react'
 import { Button } from '@/components/ui/button'
-import type { ReconcileResult } from '@/lib/reconcile/types'
+import type { ReconcileResult, ResultRow } from '@/lib/reconcile/types'
 import { useReconcileSession } from '@/lib/session/reconcile-session'
+import { DetailSheet } from './detail-sheet'
 import { rangeText, sortResultRows } from './format'
 import { UX2 } from './keys'
 import { ResultTable } from './result-table'
@@ -23,6 +24,7 @@ export function ResultView({ result, onNewReconcile }: ResultViewProps): JSX.Ele
     () => sortResultRows(filter === 'all' ? result.rows : result.rows.filter((row) => row.category === filter)),
     [result.rows, filter],
   )
+  const [detail, setDetail] = useState<{ row: ResultRow; opener: HTMLElement } | null>(null)
 
   return (
     <main className="mx-auto flex w-full max-w-content flex-col gap-8 px-4 pt-4 pb-16">
@@ -74,8 +76,18 @@ export function ResultView({ result, onNewReconcile }: ResultViewProps): JSX.Ele
         <h2 id="result-table-title" className="font-semibold">
           결과 표
         </h2>
-        <ResultTable rows={rows} />
+        <ResultTable rows={rows} onOpenDetail={(row, opener) => setDetail({ row, opener })} />
       </section>
+      {detail && (
+        <DetailSheet
+          row={detail.row}
+          onClose={() => {
+            // 표 행 key 가 row.id 라 시트를 닫는 동안에도 연 버튼이 그대로 남아 있다.
+            detail.opener.focus()
+            setDetail(null)
+          }}
+        />
+      )}
     </main>
   )
 }
