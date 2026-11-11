@@ -62,6 +62,16 @@
     "writable_roots": [],
     "model": null
   },
+  "_note_tc_runners": "task 검증과 S5 가 TC 를 돌리는 실행기. 사전 등록 TC(031·032·033·039)는 Firestore 에뮬레이터를 읽어서 playwright 를 firebase-tools emulators:exec 로 감싼다. 에뮬레이터 호스트를 넣은 정적 빌드를 prepare 가 먼저 만든다. CI 의 CIC-0003 acceptance job 과 같은 명령이다. firebase-tools 가 Java 21 을 요구해 .tool-versions 에 java 를 적었다.",
+  "tc_runners": [
+    {"kind": "vitest", "cwd": "apps/web"},
+    {
+      "kind": "playwright",
+      "cwd": "apps/web",
+      "prepare": "PREREGISTER_EMULATOR_HOST=127.0.0.1:8080 SDLC_SITE_URL=http://127.0.0.1:3000 npm run build",
+      "wrap": ["npx", "firebase-tools", "emulators:exec", "--only", "firestore", "--project", "demo-market-settlement-check"]
+    }
+  ],
   "parallelism": 2,
   "max_turns": 400,
   "breaker": {
