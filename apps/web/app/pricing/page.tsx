@@ -1,8 +1,9 @@
 'use client'
 
-import type { JSX } from 'react'
+import { useEffect, useRef, type JSX } from 'react'
 import { useRouter } from 'next/navigation'
 import { Button } from '@/components/ui/button'
+import { track } from '@/lib/analytics'
 import { UX3 } from './_pricing/keys'
 import { PreregisterForm } from './_pricing/preregister-form'
 
@@ -13,6 +14,13 @@ const FEATURES = [
 
 export default function PricingPage(): JSX.Element {
   const router = useRouter()
+  // 화면이 열릴 때마다 한 번 보낸다. 개발 모드가 effect 를 두 번 돌려도 한 번만 나가게 ref 로 막는다.
+  const viewed = useRef(false)
+  useEffect(() => {
+    if (viewed.current) return
+    viewed.current = true
+    track({ name: 'pricing_view', params: {} })
+  }, [])
 
   return (
     <main className="mx-auto flex w-full max-w-content flex-col gap-8 px-4 pt-4 pb-16">

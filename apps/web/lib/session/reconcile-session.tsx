@@ -1,6 +1,8 @@
 'use client'
 
 import { createContext, useCallback, useContext, useMemo, useRef, useState, type JSX, type ReactNode } from 'react'
+import { track } from '@/lib/analytics'
+import { fileUploadEvent } from '@/lib/analytics-events'
 import { defaultOrderMapping, defaultSettlementMapping } from '@/lib/reconcile/detect'
 import { readFileInWorker, reconcileInWorker } from '@/lib/reconcile/client'
 import { checkKindLimit, checkStartScope, hasAcceptedExtension, startHint } from '@/lib/reconcile/intake'
@@ -189,6 +191,8 @@ export function ReconcileSessionProvider(props: { children: ReactNode }): JSX.El
           mapping: null,
         })
         current = [...current, entry]
+        // 목록에 들어간 파일마다 한 번 보낸다. 확장자·개수 한도로 받지 않은 파일은 여기까지 오지 않는다.
+        track(fileUploadEvent(entry))
         if (response.outcome.ok && response.detected === null) manual = [...manual, entry.id]
       }
 

@@ -1,11 +1,36 @@
+'use client'
+
 import Link from 'next/link'
-import type { JSX } from 'react'
+import { useEffect, useRef, type JSX } from 'react'
 import { buttonVariants } from '@/components/ui/button'
+import { track } from '@/lib/analytics'
+import { reportOnce } from '@/lib/analytics-events'
+import type { Market } from '@/lib/reconcile/types'
 import { UX2 } from './keys'
 
-export function UpsellNotice(): JSX.Element {
+export function UpsellNotice(props: { market: Market; resultId: string }): JSX.Element {
+  const { market, resultId } = props
+  const sectionRef = useRef<HTMLElement>(null)
+
+  // 안내 묶음의 절반 이상이 처음 화면에 들어올 때 노출을 센다. 결과 id 마다 한 번이다.
+  useEffect(() => {
+    const section = sectionRef.current
+    if (section === null || typeof IntersectionObserver === 'undefined') return
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (!entries.some((entry) => entry.intersectionRatio >= 0.5)) return
+        reportOnce(`upsell_impression:${resultId}`, () => track({ name: 'upsell_impression', params: { market } }))
+        observer.disconnect()
+      },
+      { threshold: 0.5 },
+    )
+    observer.observe(section)
+    return () => observer.disconnect()
+  }, [market, resultId])
+
   return (
     <section
+      ref={sectionRef}
       aria-labelledby="upsell-title"
       data-ux-key={UX2.upsell}
       className="flex flex-col items-start gap-3 rounded-lg bg-surface p-4"

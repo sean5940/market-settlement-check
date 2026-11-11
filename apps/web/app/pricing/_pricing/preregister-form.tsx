@@ -4,6 +4,7 @@ import { useEffect, useId, useRef, useState, type JSX } from 'react'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Input } from '@/components/ui/input'
+import { track } from '@/lib/analytics'
 import { submitPreregistration, validatePreregistration, type FieldErrors } from '@/lib/preregister'
 import { UX3 } from './keys'
 
@@ -54,6 +55,7 @@ export function PreregisterForm(): JSX.Element {
     const outcome = await submitPreregistration(email.trim())
     submitting.current = false
     if (outcome.ok) {
+      track({ name: 'preregister_submit', params: {} })
       setPhase('done')
       return
     }
