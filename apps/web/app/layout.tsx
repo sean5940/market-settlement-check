@@ -1,10 +1,15 @@
 import type { Metadata } from 'next'
 import type { JSX, ReactNode } from 'react'
 import { ConsentBanner } from '@/components/consent-banner'
+import { SITE_NAME, siteUrl } from '@/lib/seo'
 import { ReconcileSessionProvider } from '@/lib/session/reconcile-session'
 import './globals.css'
 
-export const metadata: Metadata = { title: '정산 맞춤표' }
+export const metadata: Metadata = {
+  metadataBase: new URL(siteUrl()),
+  title: SITE_NAME,
+  applicationName: SITE_NAME,
+}
 
 export default function RootLayout(props: { children: ReactNode }): JSX.Element {
   return (
