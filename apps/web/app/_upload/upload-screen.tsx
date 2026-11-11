@@ -140,7 +140,7 @@ export default function UploadScreen(): JSX.Element {
         </>
       ) : (
         <section className="flex flex-col gap-3">
-          <h2 className="font-semibold">올린 파일</h2>
+          <h1 className="font-semibold">올린 파일</h1>
           <DropZone compact onFiles={addFiles} />
           {dropError}
           <FileList

@@ -33,9 +33,9 @@ export function ProgressPanel(props: { progress: Progress }): JSX.Element {
 
   return (
     <section data-ux-key={UX.progress} className="flex flex-col gap-4 rounded-lg bg-surface p-6">
-      <p id={titleId} data-ux-key={UX.progress_step} aria-live="polite" className="text-xl font-semibold">
+      <h1 id={titleId} data-ux-key={UX.progress_step} aria-live="polite" className="text-xl font-semibold">
         {STEP_TITLE[step]}
-      </p>
+      </h1>
       <ProgressBar data-ux-key={UX.progress_bar} value={percent} aria-labelledby={titleId} />
       <p className="flex flex-wrap justify-between gap-2 text-sm text-muted-foreground">
         {showLines && (

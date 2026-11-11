@@ -386,6 +386,15 @@ describe('열 확인', () => {
     expect(mapRow(app, '01.map_order_date')).toHaveTextContent('주문일')
     expect(mapSelect(app, '01.map_order_status').options[0]).toHaveTextContent(/^없음$/)
   })
+
+  it('주문·정산 파일을 고르면 열 확인이 보이는 화면에 제목 h1 이 하나만 있다', async () => {
+    const app = await renderApp('upload')
+
+    await pick(app, [orderFile(), settleFile()])
+
+    must(app.container, '01.col_map')
+    expect(app.container.querySelectorAll('h1')).toHaveLength(1)
+  })
 })
 
 describe('아래 고정 바와 막음 안내', () => {
@@ -637,5 +646,23 @@ describe('처리 중 묶음', () => {
     expect(must(app.container, '01.progress_step')).toHaveTextContent(/^파일 읽는 중$/)
     expect(must(app.container, '01.progress_bar')).toHaveAttribute('aria-valuenow', '0')
     expect(must(app.container, '01.progress')).not.toHaveTextContent('정산 줄')
+  })
+
+  it('파일을 고르고 읽기가 오래 걸리면 처리 중 묶음이 보이는 화면에 제목 h1 이 하나만 있다', async () => {
+    readHold.until = new Promise<void>((resolve) => {
+      releaseRead = resolve
+    })
+    const app = await renderApp('upload')
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
+
+    act(() => {
+      fireEvent.change(fileInput(app), { target: { files: [orderFile(), settleFile()] } })
+    })
+    act(() => {
+      vi.advanceTimersByTime(5000)
+    })
+
+    must(app.container, '01.progress')
+    expect(app.container.querySelectorAll('h1')).toHaveLength(1)
   })
 })
