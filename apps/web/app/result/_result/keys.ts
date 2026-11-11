@@ -1,0 +1,23 @@
+// UX-market-settlement-check-02 의 data-ux-key 값. 시험과 grep 이 전체 글자로 찾으므로 접두를 잘라 잇지 않는다.
+export const UX2 = {
+  new_reconcile: 'ux.market_settlement_check.02.new_reconcile',
+  diff_count: 'ux.market_settlement_check.02.diff_count',
+  no_diff: 'ux.market_settlement_check.02.no_diff',
+  summary: 'ux.market_settlement_check.02.summary',
+  filter_all: 'ux.market_settlement_check.02.filter_all',
+  filter_matched: 'ux.market_settlement_check.02.filter_matched',
+  filter_pending: 'ux.market_settlement_check.02.filter_pending',
+  filter_out_of_window: 'ux.market_settlement_check.02.filter_out_of_window',
+  filter_unsettled: 'ux.market_settlement_check.02.filter_unsettled',
+  filter_deduction: 'ux.market_settlement_check.02.filter_deduction',
+  filter_duplicate: 'ux.market_settlement_check.02.filter_duplicate',
+  filter_orphan: 'ux.market_settlement_check.02.filter_orphan',
+  csv_download: 'ux.market_settlement_check.02.csv_download',
+  result_table: 'ux.market_settlement_check.02.result_table',
+  row_open: 'ux.market_settlement_check.02.row_open',
+  empty_filtered: 'ux.market_settlement_check.02.empty_filtered',
+  detail_panel: 'ux.market_settlement_check.02.detail_panel',
+  detail_close: 'ux.market_settlement_check.02.detail_close',
+  upsell: 'ux.market_settlement_check.02.upsell',
+  upsell_pricing: 'ux.market_settlement_check.02.upsell_pricing',
+} as const
