@@ -1,7 +1,9 @@
 'use client'
 
-import { useMemo, useState, type JSX } from 'react'
+import { useEffect, useMemo, useState, type JSX } from 'react'
 import { Button } from '@/components/ui/button'
+import { track } from '@/lib/analytics'
+import { reconcileCompleteEvent, reportOnce } from '@/lib/analytics-events'
 import { downloadResultCsv } from '@/lib/reconcile/csv'
 import type { ReconcileResult, ResultRow } from '@/lib/reconcile/types'
 import { useReconcileSession } from '@/lib/session/reconcile-session'
@@ -18,7 +20,11 @@ interface ResultViewProps {
 }
 
 export function ResultView({ result, onNewReconcile }: ResultViewProps): JSX.Element {
-  const { filter, setFilter } = useReconcileSession()
+  const { filter, setFilter, files } = useReconcileSession()
+  // 결과 id 마다 한 번만 보낸다. 가격 안내에 다녀와 이 화면이 다시 보여도 다시 보내지 않는다.
+  useEffect(() => {
+    reportOnce(`reconcile_complete:${result.resultId}`, () => track(reconcileCompleteEvent(result, files)))
+  }, [result, files])
   const { summary } = result
   const pending = summary.counts.pending
   // 행이 수천 개일 수 있어 거르기를 바꿀 때만 다시 거르고 세운다.
@@ -86,7 +92,7 @@ export function ResultView({ result, onNewReconcile }: ResultViewProps): JSX.Ele
         </div>
         <ResultTable rows={rows} onOpenDetail={(row, opener) => setDetail({ row, opener })} />
       </section>
-      <UpsellNotice />
+      <UpsellNotice market={result.market} resultId={result.resultId} />
       {detail && (
         <DetailSheet
           row={detail.row}
