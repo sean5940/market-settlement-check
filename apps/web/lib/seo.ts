@@ -12,6 +12,9 @@ export const PRICING_DESCRIPTION =
 
 export const RESULT_TITLE = '대조 결과 | 정산 맞춤표'
 
+// 공유 미리보기 이미지. app/og.png/route.tsx 가 빌드 때 이 경로와 크기로 PNG 를 만든다.
+export const OG_IMAGE = { url: '/og.png', width: 1200, height: 630, alt: SITE_NAME, type: 'image/png' }
+
 const DEFAULT_SITE_URL = 'http://localhost:3000'
 
 // Next 가 빌드 때 process.env.SDLC_SITE_URL 리터럴을 치환하므로 호출 때마다 이 모양으로 읽는다.
@@ -33,6 +36,7 @@ export function pageMetadata(page: { title: string; description: string; path: s
       title: page.title,
       description: page.description,
       url: page.path,
+      images: [OG_IMAGE],
     },
   }
 }

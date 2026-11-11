@@ -52,6 +52,14 @@ describe('페이지별 메타 조립', () => {
     })
   })
 
+  it('공유 이미지는 확장자가 png 인 경로를 가리킨다', () => {
+    const metadata = pageMetadata({ title: '제목 하나', description: '설명 하나', path: '/' })
+
+    expect(metadata.openGraph?.images).toEqual([
+      { url: '/og.png', width: 1200, height: 630, alt: SITE_NAME, type: 'image/png' },
+    ])
+  })
+
   it('첫 화면과 가격 안내는 제목도 설명도 서로 다르다', () => {
     expect(HOME_TITLE).not.toBe(PRICING_TITLE)
     expect(HOME_DESCRIPTION).not.toBe(PRICING_DESCRIPTION)
