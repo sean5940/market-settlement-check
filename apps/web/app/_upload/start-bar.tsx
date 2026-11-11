@@ -17,7 +17,8 @@ function hintText(hint: StartHint): string {
 export function StartBar(props: { hint: StartHint | null; onStart(): void }): JSX.Element {
   const { hint, onStart } = props
   return (
-    <div className="fixed inset-x-0 bottom-0 border-t border-border bg-background">
+    // 동의 배너가 떠 있으면 그 높이만큼 위로 올라가 「대조 시작」 이 가리지 않는다.
+    <div className="fixed inset-x-0 bottom-[var(--consent-banner-height,0px)] border-t border-border bg-background">
       <div className="mx-auto flex w-full max-w-content flex-col gap-3 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex min-w-0 flex-col gap-1">
           {hint !== null && (
