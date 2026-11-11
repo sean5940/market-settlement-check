@@ -1,11 +1,12 @@
 'use client'
 
-import type { JSX } from 'react'
+import { useMemo, type JSX } from 'react'
 import { Button } from '@/components/ui/button'
 import type { ReconcileResult } from '@/lib/reconcile/types'
 import { useReconcileSession } from '@/lib/session/reconcile-session'
-import { rangeText } from './format'
+import { rangeText, sortResultRows } from './format'
 import { UX2 } from './keys'
+import { ResultTable } from './result-table'
 import { SummaryFilter } from './summary-filter'
 
 interface ResultViewProps {
@@ -17,6 +18,11 @@ export function ResultView({ result, onNewReconcile }: ResultViewProps): JSX.Ele
   const { filter, setFilter } = useReconcileSession()
   const { summary } = result
   const pending = summary.counts.pending
+  // 행이 수천 개일 수 있어 거르기를 바꿀 때만 다시 거르고 세운다.
+  const rows = useMemo(
+    () => sortResultRows(filter === 'all' ? result.rows : result.rows.filter((row) => row.category === filter)),
+    [result.rows, filter],
+  )
 
   return (
     <main className="mx-auto flex w-full max-w-content flex-col gap-8 px-4 pt-4 pb-16">
@@ -64,6 +70,12 @@ export function ResultView({ result, onNewReconcile }: ResultViewProps): JSX.Ele
         )}
       </section>
       <SummaryFilter summary={summary} filter={filter} onFilter={setFilter} />
+      <section aria-labelledby="result-table-title" className="flex flex-col gap-4">
+        <h2 id="result-table-title" className="font-semibold">
+          결과 표
+        </h2>
+        <ResultTable rows={rows} />
+      </section>
     </main>
   )
 }
