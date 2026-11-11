@@ -8,6 +8,9 @@ export default defineConfig({
   // e2e/env/ 의 `.test.ts` 는 vitest 환경 확인이라 Playwright 는 `.spec.ts` 만 돌린다.
   testMatch: '**/*.spec.ts',
   forbidOnly: !!process.env.CI,
+  // 사전 등록 시험들이 Firestore 에뮬레이터 하나를 비우고 전체를 읽는다. 파일을 여러 작업자로 나눠 돌리면
+  // 다른 파일의 사전 등록 쓰기가 섞여 TC-031 이 2건을 읽는다(2026-11-12 S5 flaky). 그래서 한 작업자로 차례로 돌린다.
+  workers: 1,
   use: {
     baseURL,
     trace: 'on-first-retry',
