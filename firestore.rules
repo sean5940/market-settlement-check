@@ -1,6 +1,18 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
+    match /preregistrations/{id} {
+      allow create: if request.resource.data.keys().hasOnly(['email', 'consent', 'createdAt', 'source'])
+        && request.resource.data.keys().hasAll(['email', 'consent', 'createdAt', 'source'])
+        && request.resource.data.email is string
+        && request.resource.data.email.size() <= 254
+        && request.resource.data.email.matches('[^@\\s]+@[^@\\s]+\\.[^@\\s]+')
+        && request.resource.data.consent == true
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.source == 'pricing';
+      allow read, update, delete: if false;
+    }
+
     match /{document=**} {
       allow read, write: if false;
     }
