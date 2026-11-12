@@ -1,0 +1,82 @@
+{
+  "_note": "market-settlement-check 무인 드레인 설정. 원본 템플릿은 ~/Source/ai-config/scripts/ultra/ultra.config.example.json 이다. gates 는 Product ADR-0001 7절 CI 체크(CIC-0001·0002)와 N절 「로컬 게이트 맞춤」의 명령이고 .github/workflows/ci.yml 의 static·unit job 명령과 같다. 첫 게이트 npm ci 는 CI 의 각 job 첫 명령과 같고 새 worktree 부트스트랩을 겸한다(node_modules 는 체크아웃으로 안 따라온다). 단위 시험이 0개여도 0 으로 끝나는 것은 apps/web/vitest.config.ts 의 passWithNoTests 가 맡는다. 인수 테스트(CIC-0003)는 진입 웨이브 동안 red 라 게이트에서 뺀다. Flutter 템플릿 게이트와 dart format 줄은 뺐다. test_report 는 Flutter json 리포트 전용이라 두지 않았다(vitest 는 tests=unset 으로 남는다).",
+  "format": [],
+  "partial_gate": [
+    "cd apps/web && npm ci --prefer-offline >/dev/null && npx vitest run {absfiles:apps/web/*.test.ts,apps/web/*.test.tsx}"
+  ],
+  "gates": [
+    "cd apps/web && npm ci --prefer-offline",
+    "cd apps/web && npx tsc --noEmit",
+    "cd apps/web && npx eslint .",
+    "cd apps/web && npx vitest run --exclude '**/acceptance/**' --exclude 'e2e/**'",
+    "cd apps/web && SDLC_SITE_URL=https://ci.invalid npm run build"
+  ],
+  "allowlist": [
+    "Read", "Edit", "Write", "MultiEdit", "Grep", "Glob",
+    "mcp__qmd__query", "mcp__qmd__get",
+    "mcp__graphify__get_neighbors", "mcp__graphify__query_graph",
+    "Bash(git add:*)", "Bash(git commit:*)", "Bash(git status:*)",
+    "Bash(git diff:*)", "Bash(git log:*)", "Bash(git checkout -b:*)",
+    "Bash(git rm:*)", "Bash(git ls-remote:*)",
+    "Bash(git fetch:*)", "Bash(git worktree:*)", "Bash(git push:*)",
+    "Bash(gh pr create:*)", "Bash(gh pr list:*)", "Bash(gh pr edit:*)",
+    "Bash(gh pr checks:*)", "Bash(gh run list:*)", "Bash(gh run view:*)",
+    "Bash(cd apps/web && npm ci:*)",
+    "Bash(cd apps/web && npx tsc:*)",
+    "Bash(cd apps/web && npx eslint:*)",
+    "Bash(cd apps/web && npx vitest:*)",
+    "Bash(cd apps/web && npm run build:*)",
+    "Bash(cd apps/web && SDLC_SITE_URL=https://ci.invalid npm run build:*)",
+    "Bash(npm --prefix apps/web ci:*)",
+    "Bash(npm --prefix apps/web run:*)",
+    "Bash(npx tsc:*)",
+    "Bash(npx eslint:*)",
+    "Bash(npx vitest:*)",
+    "Bash(node --check:*)",
+    "Bash(python3 ~/.ai-config/scripts/sdlc/ui_lint.py:*)",
+    "Bash(python3 ~/.ai-config/scripts/ultra/web_shot.py:*)",
+    "Bash(python3 ~/.ai-config/scripts/task_claim.py ready:*)",
+    "Bash(python3 ~/.ai-config/scripts/task_claim.py claim:*)",
+    "Bash(bash ~/.ai-config/scripts/ultra/gate_verify.sh:*)",
+    "Bash(python3 ~/.ai-config/scripts/verify_gate_mapping.py:*)",
+    "Bash(python3 ~/.ai-config/scripts/verify_reported_tests.py:*)",
+    "Bash(graphify:*)",
+    "Bash(python3 ~/.ai-config/monitoring/graphify/rebuild.py:*)"
+  ],
+  "deny_examples": [
+    "rm", "git push --force", "git reset --hard",
+    "package.json 의존성 추가", "firebase 원격 배포(firebase deploy)", "임의 네트워크"
+  ],
+  "web_preview": {
+    "_note": "web_shot.py 가 워커 worktree 루트에서 띄우는 개발 서버. {port} 는 래퍼가 빈 포트로 채운다.",
+    "command": ["npm", "--prefix", "apps/web", "exec", "--", "next", "dev", "apps/web", "--port", "{port}"]
+  },
+  "worktree_root": ".worktrees/",
+  "all_pr_draft": false,
+  "draft_pr_epics": [],
+  "runtime": "claude",
+  "effort": "medium",
+  "codex": {
+    "sandbox": "workspace-write",
+    "network_access": true,
+    "writable_roots": [],
+    "model": null
+  },
+  "_note_tc_runners": "task 검증과 S5 가 TC 를 돌리는 실행기. 사전 등록 TC(031·032·033·039)는 Firestore 에뮬레이터를 읽어서 playwright 를 firebase-tools emulators:exec 로 감싼다. 에뮬레이터 호스트를 넣은 정적 빌드를 prepare 가 먼저 만든다. CI 의 CIC-0003 acceptance job 과 같은 명령이다. firebase-tools 가 Java 21 을 요구해 .tool-versions 에 java 를 적었다.",
+  "tc_runners": [
+    {"kind": "vitest", "cwd": "apps/web"},
+    {
+      "kind": "playwright",
+      "cwd": "apps/web",
+      "prepare": "PREREGISTER_EMULATOR_HOST=127.0.0.1:8080 SDLC_SITE_URL=http://127.0.0.1:3000 npm run build",
+      "wrap": ["npx", "firebase-tools", "emulators:exec", "--only", "firestore", "--project", "demo-market-settlement-check"]
+    }
+  ],
+  "parallelism": 2,
+  "max_turns": 400,
+  "breaker": {
+    "per_task_timeout_s": 7200,
+    "consecutive_fail": 3,
+    "max_noprog": 2
+  }
+}

@@ -1,0 +1,30 @@
+import { defineConfig, devices } from '@playwright/test'
+
+// CIC-0003 빌드의 SDLC_SITE_URL 과 같은 주소다.
+const baseURL = 'http://127.0.0.1:3000'
+
+export default defineConfig({
+  testDir: 'e2e',
+  // e2e/env/ 의 `.test.ts` 는 vitest 환경 확인이라 Playwright 는 `.spec.ts` 만 돌린다.
+  testMatch: '**/*.spec.ts',
+  forbidOnly: !!process.env.CI,
+  // 인수 시험 파일들이 같은 Firestore 에뮬레이터 저장소를 쓴다. 파일끼리 병렬로 돌면
+  // 사전 등록 1건을 단언하는 시험(TC-031)이 다른 파일의 전송과 섞여 흔들리므로 하나씩 돌린다.
+  workers: 1,
+  use: {
+    baseURL,
+    trace: 'on-first-retry',
+  },
+  projects: [
+    {
+      name: 'chromium',
+      use: { ...devices['Desktop Chrome'] },
+    },
+  ],
+  // 정적 빌드 out/ 을 띄운다. 빌드는 이 설정 밖(CI 단계 또는 npm run build)에서 먼저 한다.
+  webServer: {
+    command: 'npx serve out --listen tcp://127.0.0.1:3000',
+    url: baseURL,
+    reuseExistingServer: !process.env.CI,
+  },
+})
