@@ -69,6 +69,21 @@ Object.defineProperty(globalThis, 'IntersectionObserver', {
   value: MockIntersectionObserver,
 })
 
+// jsdom 에는 ResizeObserver 도 없다. 관찰을 시작해도 콜백을 부르지 않는 빈 대역을 없을 때만 전역에 둔다.
+class NoopResizeObserver {
+  observe(): void {}
+  unobserve(): void {}
+  disconnect(): void {}
+}
+
+if (typeof globalThis.ResizeObserver === 'undefined') {
+  Object.defineProperty(globalThis, 'ResizeObserver', {
+    configurable: true,
+    writable: true,
+    value: NoopResizeObserver,
+  })
+}
+
 afterEach(() => {
   cleanup()
   MockIntersectionObserver.instances.length = 0
