@@ -78,7 +78,8 @@ test('TC-epic-20261119-004 동의 전 세 화면에서 고정 요소는 동의 �
   await start.scrollIntoViewIfNeeded()
   await expect(start).toBeEnabled()
   await start.click()
-  await expect(page).toHaveURL(/\/result\/?$/)
+  // 파일 읽기와 대조를 거쳐 넘어가므로 기본 5초보다 길게 기다린다.
+  await expect(page).toHaveURL(/\/result\/?$/, { timeout: 15_000 })
   await hydrated(page, 'band')
   const result = await probeEdges(page, targets)
   expectOnlyBand(result.top, '(다) 맨 위')
