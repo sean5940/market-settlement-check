@@ -90,6 +90,10 @@ export function setConsent(state: 'granted' | 'denied'): void {
   if (state === 'granted') loadGtag()
 }
 
+export function subscribeConsent(listener: (state: ConsentState) => void): () => void {
+  return () => {}
+}
+
 export function track(event: AnalyticsEvent): void {
   if (!process.env.GA4_MEASUREMENT_ID) return
   if (getConsent() !== 'granted') return
