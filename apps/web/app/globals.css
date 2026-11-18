@@ -45,6 +45,7 @@
   --font-sans: "IBM Plex Sans KR", "Apple SD Gothic Neo", "Noto Sans KR", system-ui, sans-serif;
   /* 데스크톱 본문 최대 폭(DESIGN.md 4절 화면 틀) */
   --container-content: 60rem;
+  --container-frame: 60rem;
   --shadow-sheet: 0 -1px 2px rgba(21,32,29,.08), 0 -8px 24px rgba(21,32,29,.12);
 }
 
