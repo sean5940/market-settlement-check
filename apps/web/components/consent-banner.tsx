@@ -27,7 +27,7 @@ export function ConsentBanner(): JSX.Element | null {
       {...{ [BOTTOM_FIXED_ATTR]: 'consent' }}
       role="region"
       aria-label="분석 쿠키 동의"
-      className="fixed inset-x-0 bottom-0 border-t border-border bg-background"
+      className="fixed inset-x-0 bottom-0 border-t border-border bg-surface"
     >
       <div className="mx-auto flex w-full max-w-content flex-col gap-2.5 px-4 py-3 lg:flex-row lg:items-center lg:justify-between">
         <p className="text-sm font-semibold">분석 쿠키 사용에 동의하시겠어요?</p>

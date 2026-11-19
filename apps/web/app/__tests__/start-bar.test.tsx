@@ -1,7 +1,8 @@
 // 첫 화면 아래 행동 바(UX-01). 동의 상태에 따라 고정 여부와 --bottom-fixed-h 를 본다.
-import { act, render } from '@testing-library/react'
+import { act, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { StartBar } from '@/app/_upload/start-bar'
+import { ConsentBanner } from '@/components/consent-banner'
 import { CONSENT_STORAGE_KEY, setConsent } from '@/lib/analytics'
 
 const BAR_VAR = '--bottom-fixed-h'
@@ -46,6 +47,23 @@ describe('아래 고정 행동 바', () => {
     act(() => setConsent('granted'))
 
     expect(fixedElements()).toHaveLength(1)
+    expect(cssVar(BAR_VAR)).toBe('120px')
+  })
+
+  it('동의 띠와 함께 그려도 고정 요소는 하나이고 「거절」 뒤 높이 변수가 행동 바 높이다', () => {
+    render(
+      <>
+        <StartBar hint={null} onStart={() => {}} />
+        <ConsentBanner />
+      </>,
+    )
+    expect(fixedElements()).toHaveLength(1)
+    expect(fixedElements()[0]).toHaveAttribute('data-bottom-fixed', 'consent')
+
+    fireEvent.click(screen.getByRole('button', { name: '거절' }))
+
+    expect(fixedElements()).toHaveLength(1)
+    expect(fixedElements()[0]).toHaveAttribute('data-bottom-fixed', 'action-bar')
     expect(cssVar(BAR_VAR)).toBe('120px')
   })
 

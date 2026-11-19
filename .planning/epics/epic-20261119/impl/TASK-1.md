@@ -61,4 +61,6 @@ superseded-by: null
 ## N. Notes
 
 - 착수 지점: 156c077
+- 리뷰 반영: 동의 띠 바탕을 task Notes 대로 `bg-surface` 로 바꿨고, 띠와 행동 바를 함께 그려 「거절」 뒤 고정 요소가 하나인지 보는 단위 시험을 `start-bar.test.tsx` 에 더했다. 반영 뒤 래퍼 `GATE_VERIFY_RESULT=green`.
+- 알려진 빈 곳: `localStorage.setItem` 만 실패하고 `getItem` 은 되는 드문 브라우저에서는 `getConsent()` 가 계속 `unset` 이라 띠가 남는다. 옛 코드는 `answered` 상태로 숨겼다. `getConsent` 를 바꾸지 않는 비목표 때문에 이 PR 은 손대지 않았다.
 - `use-consent.ts` 는 `./analytics` 를 상대 경로로 가져온다(스텁 때 그대로).
