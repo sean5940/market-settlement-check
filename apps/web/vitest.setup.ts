@@ -1,6 +1,9 @@
 import '@testing-library/jest-dom/vitest'
 import { cleanup } from '@testing-library/react'
-import { afterEach } from 'vitest'
+import { afterEach, vi } from 'vitest'
+
+// 드레인이 여러 worker 와 시험을 함께 돌리면 jsdom 시험이 기본 5초를 넘겨 흔들린다. 시간 제한만 늘린다.
+vi.setConfig({ testTimeout: 30_000, hookTimeout: 30_000 })
 
 // jsdom 에는 IntersectionObserver 가 없다. 관찰 대상과 콜백을 기록하는 대역을 전역에 둔다.
 // 시험은 notifyIntersection(target, ratio) 로 관찰 대상에 intersectionRatio 를 알린다.
@@ -68,6 +71,21 @@ Object.defineProperty(globalThis, 'IntersectionObserver', {
   writable: true,
   value: MockIntersectionObserver,
 })
+
+// jsdom 에는 ResizeObserver 도 없다. 관찰을 시작해도 콜백을 부르지 않는 빈 대역을 없을 때만 전역에 둔다.
+class NoopResizeObserver {
+  observe(): void {}
+  unobserve(): void {}
+  disconnect(): void {}
+}
+
+if (typeof globalThis.ResizeObserver === 'undefined') {
+  Object.defineProperty(globalThis, 'ResizeObserver', {
+    configurable: true,
+    writable: true,
+    value: NoopResizeObserver,
+  })
+}
 
 afterEach(() => {
   cleanup()
