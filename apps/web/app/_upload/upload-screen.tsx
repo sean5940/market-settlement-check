@@ -7,6 +7,8 @@ import { getReconcileWorker } from '@/lib/reconcile/client'
 import type { Progress } from '@/lib/reconcile/reconcile'
 import type { ReconcileResult } from '@/lib/reconcile/types'
 import { useReconcileSession, useReconcileStatus } from '@/lib/session/reconcile-session'
+import { SampleResult } from '@/components/sample-result'
+import { SiteHeader } from '@/components/site-header'
 import { BlockNotice } from './block-notice'
 import { ColMap } from './col-map'
 import { DropZone } from './drop-zone'
@@ -14,6 +16,8 @@ import { FileList } from './file-list'
 import { UX } from './keys'
 import { ProgressPanel } from './progress-panel'
 import { StartBar } from './start-bar'
+
+const UX_LEAD = 'ux.epic_20261119.01.lead'
 
 const REJECTION_TEXT: Record<IntakeRejection, string> = {
   extension: 'XLSX 나 CSV 파일만 올릴 수 있습니다. 엑셀에서 XLSX 로 저장해 다시 올려 주세요.',
@@ -105,56 +109,61 @@ export default function UploadScreen(): JSX.Element {
   const progress = live ?? (arrived ? lastProgress : null)
   if (progress !== null) {
     return (
-      <main className="mx-auto flex min-h-dvh w-full max-w-content flex-col justify-center px-4 py-8">
-        <ProgressPanel progress={progress} />
-      </main>
+      <>
+        <SiteHeader />
+        <main className="mx-auto flex w-full max-w-frame flex-col justify-center px-4 py-8">
+          <ProgressPanel progress={progress} />
+        </main>
+      </>
     )
   }
 
   return (
-    <main className="mx-auto flex w-full max-w-content flex-col gap-8 px-4 pt-8 pb-8">
-      {block !== null && <BlockNotice block={block} ref={noticeRef} />}
-      {empty ? (
-        <>
-          <div className="flex flex-col gap-2">
-            <h1 className="text-xl font-semibold">주문 파일과 정산 파일을 올려 주세요</h1>
-            <p className="text-muted-foreground">
-              두 파일을 주문 건별로 맞춰 미정산, 공제액 차이, 중복 정산, 주문 없는 정산을 찾습니다.
+    <>
+      <SiteHeader />
+      <main className="mx-auto flex w-full max-w-frame flex-col gap-6 px-4 pt-6 pb-8">
+        {block !== null && <BlockNotice block={block} ref={noticeRef} />}
+        {empty ? (
+          <>
+            <p data-ux-key={UX_LEAD} className="max-w-2xl text-muted-foreground">
+              스마트스토어나 쿠팡의 주문 파일과 정산 파일을 올리면 주문 건별로 맞춰 정산에서 빠지거나 어긋난 건을 찾습니다.
             </p>
-          </div>
-          <div className="flex flex-col gap-3">
-            <DropZone compact={false} onFiles={addFiles} />
+            <div className="grid gap-6 lg:grid-cols-2 lg:items-start lg:gap-x-8">
+              <div className="flex flex-col gap-3 lg:col-start-1">
+                <DropZone compact={false} onFiles={addFiles} />
+                {dropError}
+              </div>
+              <div className="lg:col-start-2 lg:row-span-2 lg:row-start-1">
+                <SampleResult />
+              </div>
+              <section className="flex flex-col gap-2 lg:col-start-1">
+                <h2 className="font-semibold">어떤 파일을 올리나요</h2>
+                <ul className="flex list-disc flex-col gap-1 pl-5 text-muted-foreground">
+                  <li>스마트스토어: 판매자센터에서 내려받은 주문 내역 파일과 정산 내역 파일</li>
+                  <li>쿠팡: WING 에서 내려받은 주문 목록 파일과 정산 내역 파일</li>
+                  <li>한 번에 마켓 하나, 정산일 31일 안의 파일을 맞춰 봅니다.</li>
+                </ul>
+              </section>
+            </div>
+          </>
+        ) : (
+          <section className="flex flex-col gap-3">
+            <h2 className="font-semibold">올린 파일</h2>
+            <DropZone compact onFiles={addFiles} />
             {dropError}
-          </div>
-          <section className="flex flex-col gap-2">
-            <h2 className="font-semibold">어떤 파일을 올리나요</h2>
-            <ul className="flex list-disc flex-col gap-1 pl-5 text-muted-foreground">
-              <li>스마트스토어: 판매자센터에서 내려받은 주문 내역 파일과 정산 내역 파일</li>
-              <li>쿠팡: WING 에서 내려받은 주문 목록 파일과 정산 내역 파일</li>
-              <li>한 번에 마켓 하나, 정산일 31일 안의 파일을 맞춰 봅니다.</li>
-            </ul>
+            <FileList
+              files={session.files}
+              manualFormat={status.manualFormat}
+              onRemove={session.removeFile}
+              onPick={session.pickFormat}
+            />
           </section>
-          <p className="text-sm text-muted-foreground">
-            파일은 이 브라우저 밖으로 나가지 않습니다. 서버에 올리지 않고 이 화면 안에서만 읽습니다.
-          </p>
-        </>
-      ) : (
-        <section className="flex flex-col gap-3">
-          <h1 className="font-semibold">올린 파일</h1>
-          <DropZone compact onFiles={addFiles} />
-          {dropError}
-          <FileList
-            files={session.files}
-            manualFormat={status.manualFormat}
-            onRemove={session.removeFile}
-            onPick={session.pickFormat}
-          />
-        </section>
-      )}
-      {order !== undefined && settlements.length > 0 && (
-        <ColMap order={order} settlements={settlements} onMap={session.setMapping} />
-      )}
-      <StartBar hint={startHint(session.files)} onStart={handleStart} />
-    </main>
+        )}
+        {order !== undefined && settlements.length > 0 && (
+          <ColMap order={order} settlements={settlements} onMap={session.setMapping} />
+        )}
+        <StartBar hint={startHint(session.files)} onStart={handleStart} />
+      </main>
+    </>
   )
 }
