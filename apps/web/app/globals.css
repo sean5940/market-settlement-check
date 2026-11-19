@@ -22,7 +22,7 @@
     --background: rgb(16 24 22);
     --foreground: #E6EEEB;
     --surface: #1A2421;
-    /* DESIGN.md 에 다크 구분선 값이 없어 dark-surface 보다 한 단 밝게 골랐다. */
+    /* DESIGN.md dark-rule 값이다. */
     --border: #2C3935;
     --primary: #4CC3A6;
     --primary-foreground: #0B1A16;
@@ -45,14 +45,19 @@
   --font-sans: "IBM Plex Sans KR", "Apple SD Gothic Neo", "Noto Sans KR", system-ui, sans-serif;
   /* 데스크톱 본문 최대 폭(DESIGN.md 4절 화면 틀) */
   --container-content: 60rem;
+  --container-frame: 60rem;
   --shadow-sheet: 0 -1px 2px rgba(21,32,29,.08), 0 -8px 24px rgba(21,32,29,.12);
 }
 
 @layer base {
-  /* 아래 고정 바와 동의 배너가 Tab 으로 포커스를 받은 칸을 가리지 않게 그 높이만큼 스크롤 여백을 둔다.
-     두 높이는 각 컴포넌트가 html 에 적는다. 없는 화면에서는 0 이다. */
+  /* 아래에 고정된 요소(동의 띠 또는 행동 바) 하나가 마지막 내용과 포커스를 받은 칸을 가리지 않게
+     그 높이만큼 본문 끝 여백과 스크롤 여백을 둔다. 높이는 고정된 요소가 html 에 적는다. 없으면 0 이다. */
   html {
-    scroll-padding-bottom: calc(var(--consent-banner-height, 0px) + var(--start-bar-height, 0px));
+    scroll-padding-bottom: var(--bottom-fixed-h, 0px);
+  }
+
+  body {
+    padding-bottom: var(--bottom-fixed-h, 0px);
   }
 
   /* DESIGN.md 4절 포커스: primary 2px 바깥선, 2px 띄움 */

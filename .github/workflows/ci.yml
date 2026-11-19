@@ -1,13 +1,11 @@
-# CI 체크 셋. 정본은 Product ADR-0001 7절이다.
+# CI 체크 넷. 정본은 Product ADR-0001 7절(CIC-0001~0003)과 ADR-0003 7절(CIC-0004)이다.
 # 필수 체크는 CIC-0001 static·CIC-0002 unit 둘이다.
-# CIC-0003 acceptance 는 진입 웨이브 동안 red 가 정상이라 비필수로 둔다(job id·name 에 acceptance 가 든다).
-# 로컬 게이트(저장소 루트 ultra.config.json 의 gates)와 명령이 같다.
+# CIC-0003 acceptance·CIC-0004 acceptance layout 은 인수 테스트라 비필수로 둔다(job id·name 에 acceptance 가 든다).
+# 필수 job 의 명령은 로컬 게이트(저장소 루트 ultra.config.json 의 gates)와 같다.
+# GitHub Actions 로 돌리지 않는다. 하네스가 이 job 정의를 읽어 로컬에서 돌리므로 트리거는 workflow_dispatch 하나만 둔다.
 name: CI
 
 on:
-  pull_request:
-  push:
-    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -87,4 +85,29 @@ jobs:
         with:
           name: ultra-acceptance-e2e-report
           path: apps/web/ultra-acceptance-e2e-report.json
+          if-no-files-found: warn
+
+  # 이 에픽(epic-20261119)의 Playwright 시험만 돈다. 사전 등록을 저장하지 않아 에뮬레이터가 필요 없다.
+  acceptance-layout:
+    name: CIC-0004 acceptance layout
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/web
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .tool-versions
+          cache: npm
+          cache-dependency-path: apps/web/package-lock.json
+      - run: npm ci --prefer-offline
+      - run: npx playwright install --with-deps chromium
+      - run: SDLC_SITE_URL=http://127.0.0.1:3000 npm run build
+      - run: PLAYWRIGHT_JSON_OUTPUT_NAME=ultra-acceptance-layout-report.json npx playwright test e2e/epic-20261119 --reporter=list,json
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ultra-acceptance-layout-report
+          path: apps/web/ultra-acceptance-layout-report.json
           if-no-files-found: warn

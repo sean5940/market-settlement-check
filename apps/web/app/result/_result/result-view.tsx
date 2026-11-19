@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useMemo, useState, type JSX } from 'react'
+import { SiteHeader } from '@/components/site-header'
 import { Button } from '@/components/ui/button'
 import { track } from '@/lib/analytics'
 import { reconcileCompleteEvent, reportOnce } from '@/lib/analytics-events'
@@ -35,20 +36,22 @@ export function ResultView({ result, onNewReconcile }: ResultViewProps): JSX.Ele
   const [detail, setDetail] = useState<{ row: ResultRow; opener: HTMLElement } | null>(null)
 
   return (
-    <main className="mx-auto flex w-full max-w-content flex-col gap-8 px-4 pt-4 pb-16">
-      <header className="flex items-center justify-between gap-4">
-        <p className="font-semibold">정산 맞춤표</p>
-        <Button variant="outline" data-ux-key={UX2.new_reconcile} onClick={onNewReconcile}>
-          새로 대조
-        </Button>
-      </header>
+    <>
+      <SiteHeader
+        action={
+          <Button variant="outline" data-ux-key={UX2.new_reconcile} onClick={onNewReconcile}>
+            새로 대조
+          </Button>
+        }
+      />
+      <main className="mx-auto flex w-full max-w-content flex-col gap-8 px-4 pt-4 pb-16">
       <section className="flex flex-col gap-2">
         <p className="text-sm text-muted-foreground tabular-nums">
           {rangeText(result.market, result.windowStart, result.windowEnd)}
         </p>
-        <h1 data-ux-key={UX2.diff_count} className="text-xl font-semibold tabular-nums">
+        <h2 data-ux-key={UX2.diff_count} className="text-xl font-semibold tabular-nums">
           차이 {summary.diffCount}건
-        </h1>
+        </h2>
         {summary.diffCount > 0 ? (
           <p className="text-muted-foreground">정산 대기와 대조 기간 밖은 시차로 설명돼 차이에 넣지 않았습니다.</p>
         ) : (
@@ -103,6 +106,7 @@ export function ResultView({ result, onNewReconcile }: ResultViewProps): JSX.Ele
           }}
         />
       )}
-    </main>
+      </main>
+    </>
   )
 }

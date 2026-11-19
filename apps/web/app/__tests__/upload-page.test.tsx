@@ -144,8 +144,14 @@ describe('빈 화면과 끌어다 놓기', () => {
     const app = await renderApp('upload')
 
     const text = app.container.textContent ?? ''
-    expect(app.container.querySelector('h1')).toHaveTextContent(/^주문 파일과 정산 파일을 올려 주세요$/)
-    expect(text).toContain('두 파일을 주문 건별로 맞춰 미정산, 공제액 차이, 중복 정산, 주문 없는 정산을 찾습니다.')
+    expect(app.container.querySelectorAll('h1')).toHaveLength(1)
+    expect(app.container.querySelector('h1')).toHaveTextContent(/^정산 맞춤표$/)
+    expect(must(app.container, '01.drop_zone').querySelector('h2')).toHaveTextContent(
+      /^주문 파일과 정산 파일을 올려 주세요$/,
+    )
+    expect(text).toContain(
+      '스마트스토어나 쿠팡의 주문 파일과 정산 파일을 올리면 주문 건별로 맞춰 정산에서 빠지거나 어긋난 건을 찾습니다.',
+    )
     expect(must(app.container, '01.drop_zone')).toHaveTextContent('파일을 여기로 끌어다 놓으세요')
     expect(must(app.container, '01.file_pick')).toHaveTextContent(/^파일 선택$/)
     expect(text).toContain('XLSX·CSV 파일, 주문 파일 1개와 정산 파일 1~5개, 파일당 20MB까지')
