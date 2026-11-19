@@ -121,7 +121,7 @@ export default function UploadScreen(): JSX.Element {
   return (
     <>
       <SiteHeader />
-      <main className="mx-auto flex w-full max-w-frame flex-col gap-6 px-4 pt-6 pb-8">
+      <main className="mx-auto flex w-full max-w-frame flex-col gap-6 px-4 pt-6 pb-8 lg:gap-8 lg:pt-8">
         {block !== null && <BlockNotice block={block} ref={noticeRef} />}
         {empty ? (
           <>

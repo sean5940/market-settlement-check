@@ -78,7 +78,7 @@ export function DropZone({ compact, onFiles }: DropZoneProps): JSX.Element {
       data-ux-key={UX.drop_zone}
       {...dropHandlers}
       className={cn(
-        'flex flex-col gap-4 rounded-lg bg-surface px-4 py-4 lg:items-center lg:border lg:border-dashed lg:py-8 lg:text-center',
+        'flex flex-col gap-4 rounded-lg bg-surface px-4 py-4 lg:items-center lg:border lg:border-dashed lg:py-10 lg:text-center',
         dragging ? 'lg:border-primary' : 'lg:border-muted-foreground',
       )}
     >
