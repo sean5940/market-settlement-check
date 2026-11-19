@@ -1,10 +1,10 @@
 // 동의 배너. 저장값에 따라 뜨는지와 버튼을 누른 뒤의 저장값·높이 변수를 본다.
 import { fireEvent, render, screen } from '@testing-library/react'
-import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { ConsentBanner } from '@/components/consent-banner'
 import { CONSENT_STORAGE_KEY } from '@/lib/analytics'
 
-const HEIGHT_VAR = '--consent-banner-height'
+const HEIGHT_VAR = '--bottom-fixed-h'
 const TEST_ID = ['G', 'TEST000000'].join('-')
 
 const gtmScripts = (): NodeListOf<Element> => document.querySelectorAll('script[src*="googletagmanager"]')
@@ -72,12 +72,29 @@ describe('동의 배너', () => {
     expect(gtmScripts()).toHaveLength(1)
   })
 
-  it('배너가 떠 있는 동안에만 높이 변수가 <html> 에 있다', () => {
+  it('띠가 떠 있는 동안 높이를 --bottom-fixed-h 에 올림한 정수로 쓰고 사라지면 0px 로 되돌린다', () => {
+    const rect = vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockReturnValue({ height: 97.4 } as DOMRect)
+    try {
+      render(<ConsentBanner />)
+      expect(heightVar()).toBe('98px')
+
+      fireEvent.click(screen.getByRole('button', { name: '거절' }))
+
+      expect(heightVar()).toBe('0px')
+    } finally {
+      rect.mockRestore()
+    }
+  })
+
+  it('띠는 [data-bottom-fixed=consent] 를 달고 두 버튼이 같은 보조 버튼 꼴이다', () => {
     render(<ConsentBanner />)
-    expect(heightVar()).toBe('0px')
 
-    fireEvent.click(screen.getByRole('button', { name: '거절' }))
-
-    expect(heightVar()).toBe('')
+    expect(document.querySelectorAll('[data-bottom-fixed]')).toHaveLength(1)
+    expect(screen.getByRole('region', { name: '분석 쿠키 동의' })).toHaveAttribute('data-bottom-fixed', 'consent')
+    const accept = screen.getByRole('button', { name: '동의' })
+    const reject = screen.getByRole('button', { name: '거절' })
+    const shape = (button: HTMLElement): string => button.className.replace(/\blg:\S+|\bflex-\S+/g, '').trim()
+    expect(shape(accept)).toBe(shape(reject))
+    expect(accept.className).toContain('border-muted-foreground')
   })
 })

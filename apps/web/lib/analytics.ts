@@ -48,6 +48,8 @@ type GtagWindow = Window & { dataLayer?: unknown[] }
 // localStorage 를 못 쓰는 브라우저(저장 차단 등)에서는 이 변수가 선택을 대신 기억한다.
 let memoryConsent: ConsentState = 'unset'
 
+const consentListeners = new Set<(state: ConsentState) => void>()
+
 export function getConsent(): ConsentState {
   try {
     const stored = localStorage.getItem(CONSENT_STORAGE_KEY)
@@ -88,10 +90,16 @@ export function setConsent(state: 'granted' | 'denied'): void {
     // 저장하지 못해도 memoryConsent 가 이번 방문 동안 선택을 기억한다.
   }
   if (state === 'granted') loadGtag()
+  // 구독자는 저장과 gtag.js 삽입이 끝난 뒤 새 값을 받는다.
+  for (const listener of [...consentListeners]) listener(state)
 }
 
+// setConsent 뒤에 불린다. 돌려주는 함수로 구독을 끊는다.
 export function subscribeConsent(listener: (state: ConsentState) => void): () => void {
-  return () => {}
+  consentListeners.add(listener)
+  return () => {
+    consentListeners.delete(listener)
+  }
 }
 
 export function track(event: AnalyticsEvent): void {
