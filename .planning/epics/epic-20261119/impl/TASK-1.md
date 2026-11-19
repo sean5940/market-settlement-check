@@ -62,5 +62,6 @@ superseded-by: null
 
 - 착수 지점: 156c077
 - 리뷰 반영: 동의 띠 바탕을 task Notes 대로 `bg-surface` 로 바꿨고, 띠와 행동 바를 함께 그려 「거절」 뒤 고정 요소가 하나인지 보는 단위 시험을 `start-bar.test.tsx` 에 더했다. 반영 뒤 래퍼 `GATE_VERIFY_RESULT=green`.
+- TC 재작업(tc_mismatch): TC-004·005 가 red 였다. 두 시험은 `ux.epic_20261119.01.consent_band`·`consent_accept`·`consent_reject` 속성으로 띠와 버튼을 찾는데 `consent-banner.tsx` 에 그 Key 가 없었다. 세 Key 를 달고 `consent-banner.test.tsx` 에 속성 단언을 더했다. 브라우저 시험은 이 세션에서 돌릴 수 없어(Playwright 는 허용 목록 밖) 원인은 시험과 구현을 읽어 추정했고 재판정은 오케스트레이터의 tc_runners 가 한다. 반영 뒤 래퍼 `GATE_VERIFY_RESULT=green`, `ui_lint.py` 출력 없음.
 - 알려진 빈 곳: `localStorage.setItem` 만 실패하고 `getItem` 은 되는 드문 브라우저에서는 `getConsent()` 가 계속 `unset` 이라 띠가 남는다. 옛 코드는 `answered` 상태로 숨겼다. `getConsent` 를 바꾸지 않는 비목표 때문에 이 PR 은 손대지 않았다.
 - `use-consent.ts` 는 `./analytics` 를 상대 경로로 가져온다(스텁 때 그대로).

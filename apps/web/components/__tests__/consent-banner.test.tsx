@@ -34,6 +34,15 @@ describe('동의 배너', () => {
     expect(screen.queryByRole('button', { name: '확인' })).toBeNull()
   })
 
+  it('띠와 두 버튼이 인수 시험이 찾는 UX Key 를 단다', () => {
+    render(<ConsentBanner />)
+
+    const band = screen.getByRole('region', { name: '분석 쿠키 동의' })
+    expect(band).toHaveAttribute('data-ux-key', 'ux.epic_20261119.01.consent_band')
+    expect(screen.getByRole('button', { name: '동의' })).toHaveAttribute('data-ux-key', 'ux.epic_20261119.01.consent_accept')
+    expect(screen.getByRole('button', { name: '거절' })).toHaveAttribute('data-ux-key', 'ux.epic_20261119.01.consent_reject')
+  })
+
   it('「거절」을 누르면 denied 를 저장하고 배너가 사라지며 스크립트를 넣지 않는다', () => {
     render(<ConsentBanner />)
 

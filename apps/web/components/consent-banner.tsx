@@ -6,6 +6,11 @@ import { setConsent } from '@/lib/analytics'
 import { BOTTOM_FIXED_ATTR, useBottomFixedHeight } from '@/lib/bottom-fixed'
 import { useConsentState } from '@/lib/use-consent'
 
+// 이 에픽의 UX Key(brief.md 의 uxkey 표). 인수 시험이 이 속성으로 띠와 두 버튼을 찾는다.
+const UX_CONSENT_BAND = 'ux.epic_20261119.01.consent_band'
+const UX_CONSENT_ACCEPT = 'ux.epic_20261119.01.consent_accept'
+const UX_CONSENT_REJECT = 'ux.epic_20261119.01.consent_reject'
+
 // 첫 방문에 화면 아래에 뜨는 분석 쿠키 동의 띠. 고르고 나면 다시 뜨지 않는다.
 export function ConsentBanner(): JSX.Element | null {
   // 정적으로 내보낸 HTML 에는 띠가 없고 브라우저에서 저장값을 읽은 뒤에 그린다.
@@ -25,6 +30,7 @@ export function ConsentBanner(): JSX.Element | null {
     <div
       ref={bannerRef}
       {...{ [BOTTOM_FIXED_ATTR]: 'consent' }}
+      data-ux-key={UX_CONSENT_BAND}
       role="region"
       aria-label="분석 쿠키 동의"
       className="fixed inset-x-0 bottom-0 border-t border-border bg-surface"
@@ -34,6 +40,7 @@ export function ConsentBanner(): JSX.Element | null {
         <div className="flex gap-2">
           <Button
             variant="outline"
+            data-ux-key={UX_CONSENT_REJECT}
             data-sdlc-consent="reject"
             className="flex-1 lg:flex-none"
             onClick={() => setConsent('denied')}
@@ -42,6 +49,7 @@ export function ConsentBanner(): JSX.Element | null {
           </Button>
           <Button
             variant="outline"
+            data-ux-key={UX_CONSENT_ACCEPT}
             data-sdlc-consent="accept"
             className="flex-1 lg:flex-none"
             onClick={() => setConsent('granted')}
