@@ -4,4 +4,4 @@
 
 ## 배포
 
-main 이 바뀌면 개발 서버(미리보기)에 먼저 올린다. 사람이 승인하면 운영(https://settle-match.web.app)에 올린다.
+main 이 바뀌면 개발 서버(미리보기)에 먼저 올린다. 사람이 승인하면 전체 시험(회귀)을 돌고 통과한 판만 운영(https://settle-match.web.app)에 올린다.
