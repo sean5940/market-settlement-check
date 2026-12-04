@@ -4,7 +4,7 @@ doc-type: task
 template-version: task/v1.0
 created: 2026-11-05
 last-reviewed: 2026-11-05
-status: todo
+status: done
 epic-key: market-settlement-check
 task-id: TASK-0a
 kind: scaffold
@@ -18,6 +18,7 @@ input-docs:
 related: []
 supersedes: null
 superseded-by: null
+evidence: verify-market-settlement-check-TASK-0a-510c1e23a88d
 ---
 
 # TASK-0a: apps/web 앱 골격과 공개 API 스텁
@@ -42,7 +43,7 @@ ADR-0001·ADR-0002 6절의 공개 API 를 시그니처 그대로, 타입 기본�
 ## 3. 의존성
 
 - 선행 task: 없음
-- 외부 자원·결정: SheetJS tarball 주소(cdn.sheetjs.com 의 지금 판). Node 22.
+- 외부 자원·결정: SheetJS tarball 주소(cdn.sheetjs.com 의 지금 판). Node 24(2026-11-06 Node 22 에서 올림. firebase 13 이 24.12 이상을 요구한다. PR #3).
 
 ## 4. 검증 기준
 
@@ -58,3 +59,21 @@ ADR-0001·ADR-0002 6절의 공개 API 를 시그니처 그대로, 타입 기본�
 - 시그니처 원문과 스텁 규칙은 context/TASK-0a.md 에 옮겼다. 시그니처를 바꿔야 하면 멈추고 상류 결함으로 남긴다(S3 ADR 수정).
 - 테스트 도구 devDependencies 를 이 task 의 `package.json` 에 넣는 것은 `package.json` 이 엔지니어 소유일 것으로 본 가정이다(Product `pipeline.yaml` 의 `owns` 를 이 입력으로 확인하지 못했다). QA 가 도구를 더해야 하면 TASK-0d 가 그 줄을 요청한다.
 - stack_references: ~/.ai-config/stacks/nextjs/*.md, ~/.ai-config/references/ui-quality.md
+
+### blocked 사유 (2026-11-05)
+
+멈춘 이유: PR 이 이 task 역할의 소유 범위 밖이나 다른 역할 소유 경로를 바꿨다(또는 세션이 메인 체크아웃·상태를 바꿨다) (`scope_violation`)
+재개 조건: 범위 밖 변경을 PR 에서 빼거나 소유 역할의 task 로 옮긴 뒤 todo 로 되돌린다
+근거: PR #1 · head f660cb2 · scope: {"foreign": [{"path": ".planning/ultra-logs/market-settlement-check-worker98872.log", "repo": "source"}], "git_only": [], "own": [".planning/epics/market-settlement-check/impl/TASK-0a.md"], "partial": false, "paths": 34, "role": "engineer", "violations": [{"kind": "foreign_owned", "path": "apps/web/tsconfig.json", "repo": "source"}]} · 검증: sdlc_task_verify (2026-11-05)
+
+### blocked 사유 (2026-11-06)
+
+멈춘 이유: PR 의 CI 필수 체크가 green 이 아니거나 필수 체크가 하나도 없다 (`ci_red`)
+재개 조건: CI 를 green 으로 돌리거나 필수 체크를 마련한 뒤(브랜치 보호 적용은 ci_required.py 출력. 보호를 걸 수 없으면 PR head 의 workflow 에 acceptance 밖 job 이 있어야 한다) todo 로 되돌린다
+근거: PR #1 · head f660cb2 · ci: {"buckets": {}, "excluded": [], "ref": "f660cb2690088bf80375e27f0d72b3eefe34cc78", "required": 0, "required_source": "workflow", "why": "필수 체크가 하나도 없다(브랜치 보호가 없고 PR head 의 workflow 에도 없다)"} · 검증: sdlc_task_verify (2026-11-06)
+
+### blocked 사유 (2026-11-06)
+
+멈춘 이유: 독립 검토의 차단 finding 이 반증에서 살아남았다 (`review_block`)
+재개 조건: 원장 task_verify_blocked 행과 판정 캐시의 차단을 고친 커밋을 올린 뒤 todo 로 되돌린다
+근거: PR #1 · head f660cb2 · review: {"cached": false, "fallback": "same_runtime", "independence": "process-only", "manifest_sha": "30d73c4c843f4e27ac0d87a5770da50bcb2135fabd74465e5a67590111810479", "ok": false, "producer": "claude", "producer_source": "actual", "reason": "review_block", "risk": "medium", "runtime": "claude", "slots": ["review/build/s1", "refute/build/4dbdb7e69055"], "survivors": ["TASK-market-settlement-check-0a|bui… · 검증: sdlc_task_verify (2026-11-06)

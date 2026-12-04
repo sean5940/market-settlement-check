@@ -4,7 +4,7 @@ doc-type: task
 template-version: task/v1.0
 created: 2026-11-05
 last-reviewed: 2026-11-05
-status: todo
+status: done
 epic-key: market-settlement-check
 task-id: TASK-1
 kind: impl
@@ -20,6 +20,7 @@ input-docs:
 related: []
 supersedes: null
 superseded-by: null
+evidence: verify-market-settlement-check-TASK-1-e65374167762
 ---
 
 # TASK-1: 파일 읽기·형식 인식·받기 규칙

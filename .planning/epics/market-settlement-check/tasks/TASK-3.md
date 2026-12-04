@@ -4,7 +4,7 @@ doc-type: task
 template-version: task/v1.0
 created: 2026-11-05
 last-reviewed: 2026-11-05
-status: todo
+status: done
 epic-key: market-settlement-check
 task-id: TASK-3
 kind: impl
@@ -20,6 +20,7 @@ input-docs:
 related: []
 supersedes: null
 superseded-by: null
+evidence: noop-market-settlement-check-TASK-3-1
 ---
 
 # TASK-3: 파일 올리기·열 확인 화면(UX-01)과 Web Worker·세션
@@ -60,3 +61,16 @@ superseded-by: null
 - integration 명령: `cd apps/web && PREREGISTER_EMULATOR_HOST=127.0.0.1:8080 SDLC_SITE_URL=http://127.0.0.1:3000 npm run build && npx firebase-tools emulators:exec --only firestore --project demo-market-settlement-check "npx playwright test -g '<패턴>'"`.
 - TC-008(31일 막음 뒤 `/result` 로 감)과 TC-010(결과 화면 기대 금액)은 결과 화면이 있어야 끝까지 돌아 TASK-5 에 배정했다. 이 task 는 그 두 TC 의 `/` 쪽 동작(막음·연결 변경)을 함께 만든다.
 - stack_references: ~/.ai-config/stacks/nextjs/*.md, ~/.ai-config/references/ui-quality.md
+
+### S6 되돌림 1회차 (2026-11-12)
+
+다시 연 이유: S6 운영 감시가 이 task 의 TC 경로에서 나빠졌다. L0 가 done 에서 todo 로 다시 열었다
+고칠 결함: S6 빌드 SEO 검사: seo_static 1건(faq_missing 1), S6 빌드 SEO 검사: seo_static faq_missing
+고칠 것: 실패 TC TC-market-settlement-check-001 가 통과하도록 구현을 고친다. 인수 테스트와 테스트 실행 환경은 잠금 대상이라 고치지 않는다
+근거: 상태 디렉토리 `stages/<epic>/S6.back-edge.json` · sha256 앞 12자 16d57abfe1e9
+
+### blocked 사유 (2026-11-12)
+
+멈춘 이유: 워커가 사람 판단이 필요하다고 멈췄다 (`needs_human`)
+재개 조건: 워커 로그·PR 본문에 남긴 질문의 답을 정한 뒤 todo 로 되돌린다
+근거: 워커 마커 BLOCK_REASON=needs_human · 워커가 적은 이유: S6 SEO 검사(`s6.py:958`)가 ADR-0001 2.6(FAQPage를 두지 않음)과 달리 `faq_required` 기본값 True로 `faq_missing`을 내는데, ADR을 지키면서 task 범위 안에서 풀 방법이 없음 · 세션 a421e39c-9609-43ce-8518-7456fc52d1fb · 기록: ultra_run_one (2026-11-12)

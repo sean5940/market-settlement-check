@@ -4,7 +4,7 @@ doc-type: task
 template-version: task/v1.0
 created: 2026-11-05
 last-reviewed: 2026-11-05
-status: todo
+status: done
 epic-key: market-settlement-check
 task-id: TASK-9
 kind: impl
@@ -20,6 +20,7 @@ input-docs:
 related: []
 supersedes: null
 superseded-by: null
+evidence: verify-market-settlement-check-TASK-9-77196ac679dc
 ---
 
 # TASK-9: 통합 흐름과 비기능 확인(오프라인·비전송·접근성·화면 폭·처리 시간)

@@ -4,7 +4,7 @@ doc-type: task
 template-version: task/v1.0
 created: 2026-11-05
 last-reviewed: 2026-11-05
-status: todo
+status: done
 epic-key: market-settlement-check
 task-id: TASK-0m
 kind: gate
@@ -16,6 +16,7 @@ input-docs:
 related: []
 supersedes: null
 superseded-by: null
+evidence: gate-market-settlement-check-TASK-0m
 ---
 
 # TASK-0m: 진입 웨이브 머지 게이트

@@ -4,7 +4,7 @@ doc-type: task
 template-version: task/v1.0
 created: 2026-11-05
 last-reviewed: 2026-11-05
-status: todo
+status: done
 epic-key: market-settlement-check
 task-id: TASK-0b
 kind: scaffold
@@ -18,6 +18,7 @@ input-docs:
 related: []
 supersedes: null
 superseded-by: null
+evidence: verify-market-settlement-check-TASK-0b-362a21ab4030
 ---
 
 # TASK-0b: 인수 테스트(widget·integration)와 고정 파일
@@ -57,3 +58,9 @@ superseded-by: null
 - TC 원문·하네스·고정 파일 표는 context/TASK-0b.md 에 테스트 계획에서 옮겼다. 정본은 Product `epics/market-settlement-check/test-plan.md`(승인 blob `2534529ae359bb2eb4eb77c6ae831e26a7c5a835`)다.
 - 화면 요소는 `data-ux-key` 속성 선택자로만 찾는다(ADR-0001 2.1). 결과 표 정렬 순서에 기대지 않는다.
 - 구현 중 시험 글이 계획과 어긋나는 것이 드러나면 이 task 를 고치지 않고 S3 테스트 계획을 고칠 상류 결함으로 남긴다.
+
+### blocked 사유 (2026-11-10)
+
+멈춘 이유: 인수 테스트가 assertion 실패로만 red 가 아니거나 테스트가 없는 TC 가 있거나 --exclude-tags acceptance 실행이 green 이 아니다 (`red_first_missing`)
+재개 조건: 인수 테스트를 assertion 실패로 red 가 되게 고치고 나머지 테스트를 green 으로 맞춘 뒤 todo 로 되돌린다
+근거: PR #4 · head 145676a · tests: {"counts": {"TC-market-settlement-check-014": 1, "TC-market-settlement-check-015": 1, "TC-market-settlement-check-016": 1, "TC-market-settlement-check-017": 1, "TC-market-settlement-check-018": 1, "TC-market-settlement-check-019": 1, "TC-market-settlement-check-020": 1, "TC-market-settlement-check-021": 1, "TC-market-settlement-check-022": 1, "TC-market-settlement-check-023": 1, "TC-market-settlem… · 검증: sdlc_task_verify (2026-11-10)

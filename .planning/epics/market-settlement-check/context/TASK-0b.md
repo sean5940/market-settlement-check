@@ -429,7 +429,7 @@ verifies: AC-market-settlement-check-012, AC-market-settlement-check-013; oracle
 - integration: `apps/web/e2e/`(Playwright chromium). 설정은 QA 소유 `apps/web/playwright.config.ts` 이고 `webServer` 가 `out/` 을 정적으로 띄운다. CI 는 ADR-0001 7절 CIC-0003 이 Firestore 에뮬레이터 안에서 돌린다. 빌드에는 `PREREGISTER_EMULATOR_HOST=127.0.0.1:8080` 이 들어간다.
 - 이 두 루트는 Product `pipeline.yaml` 의 `trace.test_roots`(`test/`·`integration_test/`)와 다르다. N절 상류 확인 요청을 보라.
 
-고정할 도구 판: Node 22, vitest·@testing-library/react·jsdom·@playwright/test 는 `apps/web/package-lock.json` 으로 고정, Playwright chromium 은 그 판이 받는 브라우저, firebase-tools 와 Java 21(temurin). device_manual 은 최신 안정판 Chrome 과 그 안의 Lighthouse.
+고정할 도구 판: Node 24(2026-11-06 22 에서 올림, 저장소 루트 `.tool-versions`), vitest·@testing-library/react·jsdom·@playwright/test 는 `apps/web/package-lock.json` 으로 고정, Playwright chromium 은 그 판이 받는 브라우저, firebase-tools 와 Java 21(temurin). device_manual 은 최신 안정판 Chrome 과 그 안의 Lighthouse.
 
 widget 하네스(`apps/web/test/acceptance/harness.tsx`, QA 가 쓴다):
 

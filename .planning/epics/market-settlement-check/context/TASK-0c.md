@@ -4,7 +4,7 @@
 
 ## 1. 공통
 
-workflow 는 `.github/workflows/ci.yml` 하나다. 트리거는 `pull_request`(모든 base)·`push`(main)·`workflow_dispatch` 다. `workflow_dispatch` 는 S5 가 epic 브랜치 끝에서 인수 리포트를 받으려고 띄우는 길이라 빼지 않는다. 세 job 모두 `runs-on: ubuntu-latest`, `actions/setup-node`(Node 22, `cache: npm`, `cache-dependency-path: apps/web/package-lock.json`), `defaults.run.working-directory: apps/web` 이다. 명령은 그 디렉토리 기준이다.
+workflow 는 `.github/workflows/ci.yml` 하나다. 트리거는 `pull_request`(모든 base)·`push`(main)·`workflow_dispatch` 다. `workflow_dispatch` 는 S5 가 epic 브랜치 끝에서 인수 리포트를 받으려고 띄우는 길이라 빼지 않는다. 세 job 모두 `runs-on: ubuntu-latest`, `actions/setup-node`(Node 24 를 저장소 루트 `.tool-versions` 에서 `node-version-file` 로 읽는다. 2026-11-06 22 에서 올림, `cache: npm`, `cache-dependency-path: apps/web/package-lock.json`), `defaults.run.working-directory: apps/web` 이다. 명령은 그 디렉토리 기준이다.
 
 필수 체크는 CIC-0001·CIC-0002 둘이다. 인수 테스트(`test/acceptance/**`·`e2e/**`)는 TASK-0b 가 쓴 뒤 구현 task 가 끝날 때까지 red 가 정상이라 필수 체크에서 빼고 job id 에 acceptance 가 든 비필수 job(CIC-0003)으로 둔다(ADR-0009 2.2·2.3).
 

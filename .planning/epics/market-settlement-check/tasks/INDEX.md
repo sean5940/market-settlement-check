@@ -34,18 +34,18 @@ python3 ~/.ai-config/scripts/task_index_sync.py verify market-settlement-check  
 
 | Task | 제목 | 상태 | 의존성 | 검증 항목 수 |
 |---|---|---|---|---|
-| [TASK-0a](./TASK-0a.md) | apps/web 앱 골격과 공개 API 스텁 | todo | _N/A_ | 6 |
-| [TASK-0b](./TASK-0b.md) | 인수 테스트(widget·integration)와 고정 파일 | todo | TASK-0a, TASK-0d | 7 |
-| [TASK-0c](./TASK-0c.md) | CI 골격과 로컬 게이트 | todo | TASK-0a, TASK-0d | 7 |
-| [TASK-0d](./TASK-0d.md) | 테스트 실행 환경(vitest·Playwright 설정) | todo | TASK-0a | 4 |
-| [TASK-0m](./TASK-0m.md) | 진입 웨이브 머지 게이트 | todo | TASK-0a, TASK-0b, TASK-0c, TASK-0d | 2 |
-| [TASK-1](./TASK-1.md) | 파일 읽기·형식 인식·받기 규칙 | todo | TASK-0m | 6 |
-| [TASK-2](./TASK-2.md) | 대조·분류 엔진과 결과 CSV | todo | TASK-0m, TASK-1 | 5 |
-| [TASK-3](./TASK-3.md) | 파일 올리기·열 확인 화면(UX-01)과 Web Worker·세션 | todo | TASK-0m, TASK-2 | 6 |
-| [TASK-4](./TASK-4.md) | 가격 안내·사전 등록 화면(UX-03)과 Firestore 규칙 | todo | TASK-0m, TASK-3 | 6 |
-| [TASK-5](./TASK-5.md) | 대조 결과 화면(UX-02)·근거 줄 시트·CSV 내려받기·유료 안내 | todo | TASK-0m, TASK-3, TASK-4 | 5 |
-| [TASK-6](./TASK-6.md) | 지표 이벤트 다섯과 동의 배너 | todo | TASK-0m, TASK-5 | 5 |
-| [TASK-7](./TASK-7.md) | SEO 파일(메타·Open Graph·JSON-LD·sitemap·robots·llms.txt) | todo | TASK-0m, TASK-6 | 5 |
+| [TASK-0a](./TASK-0a.md) | apps/web 앱 골격과 공개 API 스텁 | done | _N/A_ | 6 |
+| [TASK-0b](./TASK-0b.md) | 인수 테스트(widget·integration)와 고정 파일 | done | TASK-0a, TASK-0d | 7 |
+| [TASK-0c](./TASK-0c.md) | CI 골격과 로컬 게이트 | done | TASK-0a, TASK-0d | 7 |
+| [TASK-0d](./TASK-0d.md) | 테스트 실행 환경(vitest·Playwright 설정) | done | TASK-0a | 4 |
+| [TASK-0m](./TASK-0m.md) | 진입 웨이브 머지 게이트 | done | TASK-0a, TASK-0b, TASK-0c, TASK-0d | 2 |
+| [TASK-1](./TASK-1.md) | 파일 읽기·형식 인식·받기 규칙 | done | TASK-0m | 6 |
+| [TASK-2](./TASK-2.md) | 대조·분류 엔진과 결과 CSV | done | TASK-0m, TASK-1 | 5 |
+| [TASK-3](./TASK-3.md) | 파일 올리기·열 확인 화면(UX-01)과 Web Worker·세션 | done | TASK-0m, TASK-2 | 6 |
+| [TASK-4](./TASK-4.md) | 가격 안내·사전 등록 화면(UX-03)과 Firestore 규칙 | done | TASK-0m, TASK-3 | 6 |
+| [TASK-5](./TASK-5.md) | 대조 결과 화면(UX-02)·근거 줄 시트·CSV 내려받기·유료 안내 | done | TASK-0m, TASK-3, TASK-4 | 5 |
+| [TASK-6](./TASK-6.md) | 지표 이벤트 다섯과 동의 배너 | done | TASK-0m, TASK-5 | 5 |
+| [TASK-7](./TASK-7.md) | SEO 파일(메타·Open Graph·JSON-LD·sitemap·robots·llms.txt) | in_progress | TASK-0m, TASK-6 | 5 |
 | [TASK-8](./TASK-8.md) | 바닥 법적 링크(/privacy·/operator) | todo | TASK-0m, TASK-7 | 5 |
 | [TASK-9](./TASK-9.md) | 통합 흐름과 비기능 확인(오프라인·비전송·접근성·화면 폭·처리 시간) | todo | TASK-0m, TASK-8 | 5 |
 

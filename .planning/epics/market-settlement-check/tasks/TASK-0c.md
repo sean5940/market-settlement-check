@@ -4,7 +4,7 @@ doc-type: task
 template-version: task/v1.0
 created: 2026-11-05
 last-reviewed: 2026-11-05
-status: todo
+status: done
 epic-key: market-settlement-check
 task-id: TASK-0c
 kind: scaffold
@@ -18,6 +18,7 @@ input-docs:
 related: []
 supersedes: null
 superseded-by: null
+evidence: verify-market-settlement-check-TASK-0c-ca9f4889df37
 ---
 
 # TASK-0c: CI 골격과 로컬 게이트
@@ -42,7 +43,7 @@ Source 저장소에 CI 가 없다. ADR-0001 7절의 CI 체크 셋(CIC-0001·0002
 
 ## 4. 검증 기준
 
-- [ ] V1: [static] `.github/workflows/ci.yml` 의 트리거가 `pull_request`(모든 base)·`push`(main)·`workflow_dispatch` 이고 job 셋 `static`·`unit`·`acceptance` 의 name 이 각각 `CIC-0001 static`·`CIC-0002 unit`·`CIC-0003 acceptance` 다. 셋 모두 `runs-on: ubuntu-latest`, `actions/setup-node`(Node 22, `cache: npm`, `cache-dependency-path: apps/web/package-lock.json`), `defaults.run.working-directory: apps/web` 다.
+- [ ] V1: [static] `.github/workflows/ci.yml` 의 트리거가 `pull_request`(모든 base)·`push`(main)·`workflow_dispatch` 이고 job 셋 `static`·`unit`·`acceptance` 의 name 이 각각 `CIC-0001 static`·`CIC-0002 unit`·`CIC-0003 acceptance` 다. 셋 모두 `runs-on: ubuntu-latest`, `actions/setup-node`(Node 24 를 저장소 루트 `.tool-versions` 에서 `node-version-file` 로 읽는다, `cache: npm`, `cache-dependency-path: apps/web/package-lock.json`), `defaults.run.working-directory: apps/web` 다. Node 판은 2026-11-06 22 에서 24 로 올렸다(PR #3). ADR-0001 7절의 Node 22 문구는 S4b 뒤 설계 갱신 때 맞춘다.
 - [ ] V2: [static] `static` job 명령이 차례로 `npm ci`, `npx tsc --noEmit`, `npx eslint .`, `SDLC_SITE_URL=https://ci.invalid npm run build`, `test -f out/index.html && test -f out/sitemap.xml && test -f out/robots.txt && test -f out/llms.txt` 다(ADR-0001 7절 CIC-0001 과 글자가 같다).
 - [ ] V3: [unit] `unit` job 의 테스트 명령이 `npx vitest run --exclude '**/acceptance/**' --exclude 'e2e/**'` 다. ADR-0001 7절이 정한 인수 테스트 제외 꼴(vitest 판 `--exclude-tags acceptance`)이다.
 - [ ] V4: `acceptance` job 은 ADR-0001 7절 CIC-0003 명령 다섯을 그 순서로 두고 Playwright 설치부터 `if: success() || failure()`, artifact 업로드 두 단계(`ultra-acceptance-report`·`ultra-acceptance-e2e-report`)는 `if: always()` 다. 이 job 에만 `actions/setup-java`(temurin 21)가 있다. job id·name 에 acceptance 가 들어 있어 필수 체크가 아니다.
@@ -55,3 +56,9 @@ Source 저장소에 CI 가 없다. ADR-0001 7절의 CI 체크 셋(CIC-0001·0002
 - CI 명령 원문은 context/TASK-0c.md 에 옮겼다. 정본은 Product ADR-0001 7절이다.
 - `ultra.config.json` 은 인프라 소유다(sdlc-plan 처리 절차 3). ADR-0001 N절은 사람이 만든다고 적었지만 S4a 규칙(plan-infra-05)대로 이 task 가 만든다. L1 이 승인 시점 `ultra.config.json` 으로 게이트를 다시 돌기 때문이다.
 - `firebase.json` 을 인프라 task 에 둔 것은 배포·에뮬레이터 설정이라 인프라 소유로 본 가정이다. ADR-0001 N절의 S6 규칙 배포 확인 요청은 이 task 범위 밖이다.
+
+### blocked 사유 (2026-11-06)
+
+멈춘 이유: 워커가 사람 판단이 필요하다고 멈췄다 (`needs_human`)
+재개 조건: 워커 로그·PR 본문에 남긴 질문의 답을 정한 뒤 todo 로 되돌린다
+근거: 워커 마커 BLOCK_REASON=needs_human · 워커가 적은 이유: firebase.json 은 Product pipeline.yaml 의 infra 소유 경로에 없습니다. 그래서 누가 만들지 사람이 정해야 하고, 그 전까지 V7 의 에뮬레이터 확인을 끝낼 수 없습니다(draft PR #5). · 세션 4e6f2298-f237-45e3-93d8-b1202249f02b · 기록: ultra_run_one (2026-11-06)
