@@ -1,0 +1,52 @@
+{
+ "results": [
+  {
+   "name": "r0-375",
+   "route": "/",
+   "width": 375,
+   "height": 900,
+   "dark": false,
+   "reducedMotion": true,
+   "status": 200,
+   "file": "/Users/green5940/Source/market-settlement-check/.worktrees/wt-epic-20261119-TASK-2/.shots/task2/r0-375.png",
+   "metrics": {
+    "scrollWidth": 375,
+    "innerWidth": 375,
+    "scrollY": 0
+   },
+   "consoleErrors": []
+  },
+  {
+   "name": "r0-1280",
+   "route": "/",
+   "width": 1280,
+   "height": 900,
+   "dark": false,
+   "reducedMotion": true,
+   "status": 200,
+   "file": "/Users/green5940/Source/market-settlement-check/.worktrees/wt-epic-20261119-TASK-2/.shots/task2/r0-1280.png",
+   "metrics": {
+    "scrollWidth": 1280,
+    "innerWidth": 1280,
+    "scrollY": 0
+   },
+   "consoleErrors": []
+  },
+  {
+   "name": "r0-375-dark",
+   "route": "/",
+   "width": 375,
+   "height": 900,
+   "dark": true,
+   "reducedMotion": true,
+   "status": 200,
+   "file": "/Users/green5940/Source/market-settlement-check/.worktrees/wt-epic-20261119-TASK-2/.shots/task2/r0-375-dark.png",
+   "metrics": {
+    "scrollWidth": 375,
+    "innerWidth": 375,
+    "scrollY": 0
+   },
+   "consoleErrors": []
+  }
+ ]
+}
