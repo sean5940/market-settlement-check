@@ -2,10 +2,13 @@
 # 필수 체크는 CIC-0001 static·CIC-0002 unit 둘이다.
 # CIC-0003 acceptance·CIC-0004 acceptance layout 은 인수 테스트라 비필수로 둔다(job id·name 에 acceptance 가 든다).
 # 필수 job 의 명령은 로컬 게이트(저장소 루트 ultra.config.json 의 gates)와 같다.
-# GitHub Actions 로 돌리지 않는다. 하네스가 이 job 정의를 읽어 로컬에서 돌리므로 트리거는 workflow_dispatch 하나만 둔다.
+# 공개 저장소라 GitHub Actions 가 무료다. PR·main push 에서 돌고 하네스는 ci.runner: auto 로 그 결과를 먼저 본다(ai-config ADR-0071).
 name: CI
 
 on:
+  pull_request:
+  push:
+    branches: [main]
   workflow_dispatch:
 
 permissions:
